@@ -1,0 +1,2889 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>千万张口 · Solta o Verso! V6.5</title>
+<meta name="claude:search" content="千万张口 (Solta o Verso!) is a concert quiz game about famous Afro-Brazilian singers, with the interface in Chinese, English or Portuguese and all songs in Portuguese. In round one a singer calls out the first half of a classic song title and the player picks the ending from four options; in round two the player picks the missing line of an original rap verse. Dark cinematic stage with a backlit singer in silhouette, haze, moving light beams and a crowd holding up phone lights, plus a searchable glossary of about 850 titles. Also called a finish-the-lyric music trivia game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500&family=Playfair+Display:ital,wght@1,500&display=swap">
+<style>
+:root{--bg:#0a0a0c;--panel:#131316;--ink:#f2efe9;--dim:#8f8b95;--gold:#e3ad5c;--green:#46b88f;--red:#e0566b;--line:#27262d}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:12px 14px 28px}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:2px}
+header h1{font:500 14px/1 "Oswald",system-ui,sans-serif;letter-spacing:.14em;white-space:nowrap;text-transform:uppercase;color:var(--ink)}
+header h1 span{color:var(--gold)}
+.lang{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.lang button{background:none;padding:5px 10px;font:500 12px "Oswald",system-ui,sans-serif;letter-spacing:.08em;color:var(--dim)}
+.lang button+button{border-left:1px solid var(--line)}
+.lang button.on{background:var(--ink);color:#0a0a0c}
+.hud{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.hud div{padding:7px 0;text-align:center}
+.hud div+div{border-left:1px solid var(--line)}
+.hud small{display:block;font:500 10px "Oswald",system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.hud b{font:500 20px/1.2 "Oswald",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+.hud .pop b{animation:pop .35s}
+@keyframes pop{40%{color:var(--gold);transform:scale(1.15)}}
+</style>
+<header>
+  <h1>千万张口 <span>Solta o Verso!</span></h1>
+  <div class="lang" role="group" aria-label="Language"><button data-l="zh">中</button><button data-l="en">EN</button><button data-l="pt">PT</button></div>
+</header>
+<div class="hud"><div><small data-i="hq"></small><b><span id="qn">0</span>/10</b></div><div id="scw"><small data-i="hs"></small><b id="sc">0</b></div><div id="cbw"><small data-i="hc"></small><b id="cb">0</b></div></div>
+
+<style>
+.stage{--hot:.5;position:relative;height:340px;margin-top:12px;border-radius:4px;overflow:hidden;background:#020203}
+.stage.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-4px)}50%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
+.bgd{position:absolute;inset:0;background:
+  radial-gradient(60% 55% at 50% 58%,rgba(255,190,110,calc(.25 + var(--hot)*.45)) 0,rgba(180,90,40,.18) 38%,transparent 70%),
+  linear-gradient(180deg,#06070c 0,#0c0a10 60%,#050406 100%)}
+.led{position:absolute;left:0;right:0;top:92px;height:118px;display:flex;align-items:flex-end;gap:5px;padding:0 10px;opacity:.5;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+.led i{flex:1;background:linear-gradient(180deg,rgba(255,214,160,.9),rgba(255,160,70,.15));transform-origin:bottom;animation:eq var(--t,.8s) ease-in-out infinite alternate;opacity:calc(.25 + var(--hot)*.5)}
+@keyframes eq{from{transform:scaleY(.08)}to{transform:scaleY(1)}}
+.rays{position:absolute;left:50%;top:150px;width:700px;height:700px;margin:-350px 0 0 -350px;border-radius:50%;mix-blend-mode:screen;opacity:calc(.12 + var(--hot)*.3);
+  background:repeating-conic-gradient(from 0deg,rgba(255,220,170,.5) 0 3deg,transparent 3deg 14deg);
+  -webkit-mask-image:radial-gradient(circle,#000 0,transparent 62%);mask-image:radial-gradient(circle,#000 0,transparent 62%);animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.beam{position:absolute;top:-10px;width:90px;height:380px;margin-left:-45px;transform-origin:top center;mix-blend-mode:screen;filter:blur(5px);clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);
+  opacity:calc(.12 + var(--hot)*.45);animation:sway var(--t,7s) ease-in-out infinite alternate}
+.beam.g,.beam.b{background:linear-gradient(rgba(150,210,255,.85),transparent 85%)}
+.beam.y,.beam.m{background:linear-gradient(rgba(255,214,160,.9),transparent 85%)}
+@keyframes sway{from{transform:rotate(var(--a,-16deg))}to{transform:rotate(var(--b,16deg))}}
+.truss{position:absolute;left:0;right:0;top:0;height:14px;background:linear-gradient(#000,transparent)}
+.truss::after{content:"";position:absolute;inset:4px 0 auto;height:3px;background:radial-gradient(circle,rgba(255,240,210,.95) 0 1.2px,transparent 1.6px) 0 0/34px 3px}
+.haze{position:absolute;left:-30%;right:-30%;bottom:40px;height:150px;filter:blur(22px);opacity:.55;
+  background:radial-gradient(40% 60% at 30% 60%,rgba(255,200,140,.28),transparent 70%),radial-gradient(45% 60% at 72% 50%,rgba(140,180,255,.2),transparent 70%);animation:drift 16s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translateX(-6%)}to{transform:translateX(6%)}}
+.spk{display:none}
+.notes{display:none}
+.floor{position:absolute;left:0;right:0;bottom:64px;height:2px;background:linear-gradient(90deg,transparent,rgba(255,214,160,.8),transparent);box-shadow:0 0 26px 6px rgba(255,180,90,.35)}
+.singer{position:absolute;left:50%;bottom:66px;width:104px;height:190px;margin-left:-52px;transform-origin:50% 100%;animation:groove 1.6s ease-in-out infinite alternate;filter:drop-shadow(0 0 14px rgba(255,190,110,.55))}
+@keyframes groove{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg) translateY(-2px)}}
+.singer .arm{transform-origin:40px 66px;animation:wave 1.6s ease-in-out infinite alternate}
+@keyframes wave{from{transform:rotate(6deg)}to{transform:rotate(-14deg)}}
+.crowd{position:absolute;left:-10px;right:-10px;display:flex;justify-content:space-between;align-items:flex-end}
+.crowd.back{bottom:26px;filter:blur(.6px)}.crowd.front{bottom:-10px}
+.fan{position:relative;flex:none;width:34px;height:40px;border-radius:17px 17px 0 0;background:#000;animation:bob 1.6s ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+.back .fan{width:24px;height:30px;background:#07060a}
+.fan::before{content:"";position:absolute;left:50%;bottom:calc(100% - 7px);width:46%;aspect-ratio:1/1.15;border-radius:50%;background:inherit;transform:translateX(-50%)}
+.fan::after{content:"";position:absolute;right:1px;bottom:55%;width:5px;height:0;border-radius:3px;background:inherit;transform-origin:bottom center;transform:rotate(14deg)}
+.fan.ph::after{height:34px;animation:arms 1.6s ease-in-out infinite alternate;animation-delay:var(--d,0s);box-shadow:0 -4px 0 0 #fff6e0,0 -5px 14px 4px rgba(255,236,200,.75)}
+.fan:nth-child(3n)::after{height:30px;left:1px;right:auto;transform:rotate(-16deg)}
+@keyframes bob{to{transform:translateY(-3px)}}
+@keyframes arms{from{transform:rotate(8deg)}to{transform:rotate(20deg)}}
+.crowd.jump .fan{animation:hop .45s ease-out 2}
+@keyframes hop{50%{transform:translateY(-12px)}}
+.bubble{position:absolute;left:0;right:0;top:0;z-index:3;padding:22px 16px 30px;text-align:center;min-height:70px;
+  background:linear-gradient(180deg,rgba(0,0,0,.88) 0,rgba(0,0,0,.6) 65%,transparent)}
+.bubble.in strong{animation:rise .45s ease-out}
+@keyframes rise{from{transform:translateY(8px);opacity:0}}
+.bubble small{display:block;font:500 10.5px "Oswald",system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:5px}
+.bubble strong{display:block;font:italic 500 18px/1.35 "Playfair Display",Georgia,"Songti SC",serif;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.9)}
+.bubble .gap{display:inline-block;width:3.2em;height:.9em;border-bottom:2px solid var(--gold);color:transparent;animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.3}}
+#fx{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.flash{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0}
+.flash.ok{background:radial-gradient(circle at 50% 55%,rgba(255,230,190,.75),transparent 65%);animation:fl .8s ease-out}
+.flash.no{background:rgba(120,0,20,.45);animation:fl .5s}
+@keyframes fl{0%{opacity:1}100%{opacity:0}}
+.plus{position:absolute;right:14px;bottom:74px;z-index:5;font:500 22px "Oswald",system-ui,sans-serif;letter-spacing:.04em;color:#fff;text-shadow:0 0 16px rgba(255,190,110,.9);opacity:0;pointer-events:none}
+.plus.go{animation:plus 1s ease-out}
+@keyframes plus{0%{opacity:0;transform:translateY(10px)}20%{opacity:1}100%{opacity:0;transform:translateY(-28px)}}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 45%,rgba(0,0,0,.75) 100%)}
+</style>
+<section class="stage" id="stage" aria-label="Stage">
+  <div class="bgd"></div>
+  <div class="led" id="led"></div>
+  <div class="rays"></div>
+  <div class="beam g" style="left:10%;--t:8s"></div><div class="beam y" style="left:30%;--t:10s;--a:12deg;--b:-18deg"></div>
+  <div class="beam b" style="left:52%;--t:9s"></div><div class="beam m" style="left:72%;--t:7s;--a:18deg;--b:-10deg"></div>
+  <div class="beam y" style="left:92%;--t:11s"></div>
+  <div class="truss"></div>
+  <div class="haze"></div>
+  <div class="floor"></div>
+  <svg class="singer" viewBox="0 0 104 190" aria-hidden="true" fill="#030204" stroke="rgba(255,205,140,.6)" stroke-width="1">
+    <path d="M52 62v124" stroke="#030204" stroke-width="3"/><path d="M40 188h24" stroke="#030204" stroke-width="3"/>
+    <path d="M42 96l-6 90h9l8-70 8 70h9l-6-90z"/>
+    <path d="M38 50q14-7 28 0l4 50H34z"/>
+    <path d="M66 52l10 22-18 -8-4-8z"/>
+    <g class="arm"><path d="M38 52l-12 26 4 3 14-20z"/><path d="M26 78l-6-20 4-1 7 19z"/></g>
+    <ellipse cx="52" cy="30" rx="11" ry="13"/>
+    <path d="M36 28q0-18 16-18t16 18q-2-9-16-9t-16 9z"/><circle cx="52" cy="24" r="17" opacity=".96"/>
+    <ellipse cx="52" cy="33" rx="9.5" ry="11" stroke="none"/>
+    <rect x="55" y="54" width="5" height="11" rx="2.5" transform="rotate(-35 57 60)"/>
+  </svg>
+  <div class="vig"></div>
+  <div class="crowd back" id="c1"></div><div class="crowd front" id="c2"></div>
+  <div class="bubble" id="bub"><small id="who"></small><strong id="line"></strong></div>
+  <div class="flash" id="flash"></div><div class="plus" id="plus"></div>
+  <canvas id="fx"></canvas>
+</section>
+
+<style>
+.meter{height:3px;background:var(--line);margin-top:12px;overflow:hidden}
+.meter div{height:100%;width:100%;background:var(--ink);transition:width .1s linear}
+.meter.low div{background:var(--red)}
+.energy{display:flex;align-items:center;gap:10px;font:500 10px "Oswald",system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);margin-top:8px}
+.energy .meter{flex:1;margin:0}.energy .meter div{background:linear-gradient(90deg,#7a5a2a,var(--gold));width:50%;transition:width .6s ease}
+</style>
+<div class="meter" id="tm"><div id="time"></div></div>
+<div class="energy"><span data-i="energy"></span><div class="meter"><div id="hot"></div></div></div>
+
+<style>
+.opts{display:grid;gap:8px;margin-top:14px}
+.opts button{display:flex;align-items:baseline;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:13px 14px;text-align:left;font-size:16px;line-height:1.35;min-height:50px;
+  animation:optin .35s backwards ease-out;transition:border-color .15s,background .15s}
+.opts button:nth-child(2){animation-delay:.05s}.opts button:nth-child(3){animation-delay:.1s}.opts button:nth-child(4){animation-delay:.15s}
+@keyframes optin{from{transform:translateY(8px);opacity:0}}
+.opts button:active{border-color:var(--gold)}
+.opts button em{flex:none;font:500 12px "Oswald",system-ui,sans-serif;letter-spacing:.1em;color:var(--gold);font-style:normal}
+.opts button:disabled{cursor:default;opacity:.45}
+.opts button.ok{border-color:var(--green);background:#0d1f19;opacity:1}
+.opts button.no{border-color:var(--red);background:#22090f;opacity:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin-top:14px;font-size:14.5px}
+.card h2{font:500 13px "Oswald",system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;margin-bottom:8px;color:var(--gold)}
+.card p{color:var(--dim)}.card p b{color:var(--ink);font-weight:600}
+#fb{animation:optin .3s}
+#fbB b{display:block;font:italic 500 16px/1.4 "Playfair Display",Georgia,"Songti SC",serif;margin-bottom:4px}
+.cta{display:block;width:100%;margin-top:14px;padding:14px;border-radius:4px;background:var(--gold);color:#0a0a0c;font:500 15px "Oswald",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;transition:filter .1s}
+.cta:active{filter:brightness(.85)}
+.cta.alt{background:none;color:var(--ink);border:1px solid var(--ink)}
+.say{background:none;border:0;border-bottom:1px solid var(--line);padding:6px 0;margin-top:10px;font-size:13px;color:var(--dim)}
+#rank{font:500 22px "Oswald",system-ui,sans-serif;letter-spacing:.08em;color:var(--ink);text-transform:uppercase}
+</style>
+<section id="intro" class="card">
+  <h2 data-i="how"></h2>
+  <p id="r1"></p>
+  <button class="cta" id="start" data-i="b1"></button>
+  <p id="r2" style="margin-top:16px"></p>
+  <button class="cta alt" id="start2" data-i="b2"></button>
+</section>
+<section id="play" class="hide">
+  <button class="say" id="back" data-i="back"></button>
+  <div class="opts" id="opts"></div>
+  <div class="card hide" id="fb"><h2 id="fbT"></h2><p id="fbB"></p>
+    <button class="say" id="say" data-i="say"></button>
+    <button class="cta" id="next"></button></div>
+</section>
+<section id="end" class="card hide">
+  <h2 id="rank"></h2><p id="sum"></p>
+  <button class="cta" id="again" data-i="again"></button>
+  <button class="say" id="home" data-i="home"></button>
+</section>
+
+<style>
+.dict{margin-top:14px}.dict summary{cursor:pointer;font:500 12px "Oswald",system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);padding:2px 0}
+.dict input{width:100%;padding:11px 12px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;margin:10px 0 6px}
+.dict ul{list-style:none;padding:0;max-height:60vh;overflow:auto}
+.dict li{padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}
+.dict li small{display:block;color:var(--dim)}
+</style>
+<details class="card dict" id="dict"><summary id="ds"></summary>
+<input id="dq" type="search">
+<ul id="dl"></ul></details>
+
+</main>
+<script>
+const DB=[
+["Jorge Ben Jor","Mas, Que…","Nada!",["Tudo!","Coisa!","Pena!"],"1963","「得了吧！」","收录于首张专辑《Samba Esquema Novo》，后来被 Sérgio Mendes 翻唱成全球金曲。"],
+["Jorge Ben Jor","País…","Tropical",["Encantado","Ensolarado","Gigante"],"1969","「热带国度」","歌颂巴西的阳光、足球与狂欢节，Wilson Simonal 的版本同样家喻户晓。"],
+["Jorge Ben Jor","Chove…","Chuva",["Lá Fora","No Sertão","Devagar"],"1963","「下吧，雨」","桑巴摇滚（samba-rock）的奠基作之一。"],
+["Jorge Ben Jor","Fio…","Maravilha",["Dourado","De Ouro","Encantado"],"1972","「奇迹菲奥」","献给弗拉门戈队前锋 Fio 的一粒精彩进球。"],
+["Gilberto Gil","Aquele…","Abraço",["Beijo","Sorriso","Olhar"],"1969","「那个拥抱」","军政府时期流亡伦敦前写下的告别里约之歌。"],
+["Gilberto Gil","Andar com…","Fé",["Calma","Você","Pressa"],"1982","「怀着信念前行」","出自专辑《Um Banda Um》。"],
+["Gilberto Gil","Toda Menina…","Baiana",["Carioca","Mineira","Bonita"],"1979","「每个巴伊亚姑娘」","出自专辑《Realce》，写给家乡巴伊亚的女儿们。"],
+["Gilberto Gil","Domingo no…","Parque",["Cinema","Maracanã","Quintal"],"1967","「公园里的星期天」","在 TV Record 音乐节获亚军，热带主义运动（Tropicália）的标志作品。"],
+["Gilberto Gil","Expresso…","2222",["2001","da Meia-Noite","do Oriente"],"1972","「2222 号快车」","流亡归国后发行的同名专辑主打歌。"],
+["Milton Nascimento","Coração de…","Estudante",["Menino","Poeta","Viajante"],"1983","「学生之心」","与 Wagner Tiso 合作，成为巴西「直接选举」民主运动的圣歌。"],
+["Milton Nascimento","Canção da…","América",["Saudade","Partida","Amizade"],"1980","「美洲之歌」","与 Fernando Brant 合写，巴西人毕业、送别时最爱唱的友情之歌。"],
+["Milton Nascimento","Nos Bailes da…","Vida",["Roça","Cidade","Noite"],"1981","「在人生的舞会上」","讲述歌手走江湖卖唱的初心。"],
+["Milton Nascimento","Maria…","Maria",["Bonita","Clara","Morena"],"1978","「玛丽亚，玛丽亚」","与 Fernando Brant 合写，致敬坚韧的巴西女性。"],
+["Tim Maia","Azul da Cor do…","Mar",["Céu","Luar","Anil"],"1970","「海一样的蓝」","巴西灵魂乐之父的成名曲。"],
+["Tim Maia","Gostava Tanto de…","Você",["Dançar","Cantar","Nós Dois"],"1973","「我曾那么喜欢你」","Édson Trindade 作曲，Tim Maia 唱成了永恒经典。"],
+["Tim Maia","Descobridor dos Sete…","Mares",["Continentes","Segredos","Caminhos"],"1983","「七海的发现者」","80 年代的放克舞曲代表作。"],
+["Tim Maia","Não Quero Dinheiro (Só Quero…)","Amar",["Sambar","Viver","Sonhar"],"1971","「我不要钱（只要爱）」","派对上人人会跟唱的一首。"],
+["Tim Maia","Me Dê…","Motivo",["Carinho","Um Sinal","Licença"],"1983","「给我个理由」","由 Michael Sullivan 与 Paulo Massadas 创作。"],
+["Cartola","As Rosas Não…","Falam",["Morrem","Choram","Mentem"],"1976","「玫瑰不会说话」","Mangueira 桑巴学校创始人之一，晚年才录下的传世之作。"],
+["Cartola","O Mundo É um…","Moinho",["Palco","Carnaval","Mistério"],"1976","「世界是一座磨坊」","写给即将离家的继女的忠告。"],
+["Elza Soares","Se Acaso Você…","Chegasse",["Voltasse","Ligasse","Soubesse"],"约1960","「如果你恰好来了」","Lupicínio Rodrigues 的作品，Elza 的出道成名曲。"],
+["Elza Soares","Mulher do Fim do…","Mundo",["Samba","Carnaval","Morro"],"2015","「世界尽头的女人」","78 岁时发行的同名专辑，赢得拉丁格莱美。"],
+["Djavan","Flor de…","Lis",["Maio","Laranjeira","Cactus"],"1976","「百合花」","首张专辑里的成名作。"],
+["Djavan","Meu Bem…","Querer",["Amado","Maior","Chegou"],"1980","「我的心上人」","出自专辑《Alumbramento》。"],
+["Djavan","Eu Te…","Devoro",["Espero","Procuro","Prometo"],"1998","「我要吞下你」","出自专辑《Bicho Solto》。"],
+["Alcione","Não Deixe o Samba…","Morrer",["Parar","Calar","Dormir"],"1975","「别让桑巴死去」","「褐肤女王」Marrom 的招牌曲。"],
+["Alcione","Você Me Vira a…","Cabeça",["Vida","Página","Noite"],"1980年代","「你让我神魂颠倒」","卡拉 OK 必点的浪漫桑巴。"],
+["Martinho da Vila","Canta Canta, Minha…","Gente",["Terra","Vila","Morena"],"1974","「唱吧唱吧，我的乡亲」","Vila Isabel 桑巴学校的灵魂人物。"],
+["Martinho da Vila","Devagar,…","Devagarinho",["Meu Bem","Com Carinho","Sem Parar"],"1995","「慢慢来，悠着点」","已成为巴西人的口头禅。"],
+["Paulinho da Viola","Foi um Rio que Passou em Minha…","Vida",["Rua","Porta","Aldeia"],"1970","「一条河流过我的生命」","献给 Portela 桑巴学校的情书。"],
+["Paulinho da Viola","Dança da…","Solidão",["Saudade","Chuva","Ilusão"],"1972","「孤独之舞」","后来 Marisa Monte 的翻唱也很出名。"],
+["Dona Ivone Lara","Sonho…","Meu",["Lindo","Azul","Bom"],"1978","「我的梦」","与 Délcio Carvalho 合写，由 Maria Bethânia 与 Gal Costa 唱红。"],
+["Wilson Simonal","Nem Vem Que Não…","Tem",["Dá","Vou","Pode"],"1967","「别来这套，没门」","Carlos Imperial 作曲，「pilantragem」风格代表作。"],
+["Jair Rodrigues","Deixa Isso Pra…","Lá",["Depois","Mim","Amanhã"],"1964","「这事儿别管了」","半说半唱，常被称为巴西说唱的先声。"],
+["Luiz Melodia","Pérola…","Negra",["Rara","do Mar","Perdida"],"1973","「黑珍珠」","首张专辑的同名曲。"],
+["Sandra de Sá","Olhos…","Coloridos",["Castanhos","Fechados","de Mel"],"1980年代","「彩色的眼睛」","Macau 作曲，非裔巴西人自豪感的颂歌。"],
+["Hyldon","Na Rua, na Chuva, na…","Fazenda",["Varanda","Calçada","Estrada"],"1975","「在街上、雨中、庄园里」","巴西灵魂乐经典，后被 Kid Abelha 翻唱。"],
+["Cassiano","A Lua e…","Eu",["o Mar","Você","o Sol"],"1976","「月亮和我」","与 Paulo Zdanowski 合写的灵魂情歌。"],
+["Seu Jorge","Mina do…","Condomínio",["Subúrbio","Baile","Leblon"],"2007","「小区里的姑娘」","出自专辑《América Brasil》。"],
+["Seu Jorge","Amiga da Minha…","Mulher",["Irmã","Vizinha","Sogra"],"2011","「我老婆的闺蜜」","出自《Músicas para Churrasco》第一辑。"],
+["Emicida","Levanta e…","Anda",["Canta","Luta","Sonha"],"2013","「站起来，走」","与 Rael 合作的励志说唱。"],
+["Iza","Dona de…","Mim",["Tudo","Casa","Si"],"2018","「做自己的主人」","首张专辑同名主打。"],
+["Racionais MC's","Diário de um…","Detento",["Poeta","Sonhador","Malandro"],"1997","「一个囚犯的日记」","出自《Sobrevivendo no Inferno》，巴西说唱里程碑。"],
+["Margareth Menezes","Faraó (Divindade do…)","Egito",["Sol","Nilo","Pelô"],"1987","「法老（埃及的神明）」","Luciano Gomes 为 Olodum 所写，萨尔瓦多狂欢节神曲。"],
+["Fundo de Quintal · Arlindo Cruz","O Show Tem Que…","Continuar",["Começar","Acabar","Brilhar"],"1980年代","「演出必须继续」","Arlindo Cruz、Sombrinha 与 Luiz Carlos da Vila 合写。"],
+["Nelson Cavaquinho","A Flor e o…","Espinho",["Beija-Flor","Jardim","Orvalho"],"1957","「花与刺」","与 Guilherme de Brito 等人合写的桑巴绝唱。"],
+["Lupicínio Rodrigues","Nervos de…","Aço",["Vidro","Seda","Ferro"],"1947","「钢铁般的神经」","「dor de cotovelo」（失恋苦情歌）的代名词。"],
+["Zé Keti","A Voz do…","Morro",["Povo","Vento","Coração"],"1955","「山丘（贫民窟）之声」","电影《里约40度》的主题曲。"],
+["Ataulfo Alves","Ai, Que Saudades da…","Amélia",["Bahia","Mangueira","Aurora"],"1942","「唉，多想念阿梅莉亚」","与 Mário Lago 合写的狂欢节老歌。"],
+["Bezerra da Silva","Malandragem Dá um…","Tempo",["Jeito","Samba","Show"],"1986","「混混们，歇会儿」","后被摇滚乐队 Barão Vermelho 翻唱。"],
+["Jorge Aragão","Coisa de…","Pele",["Louco","Cinema","Preto"],"1986","「皮肤里的事」","pagode 桑巴的代表人物。"],
+["Leci Brandão","Zé do…","Caroço",["Pandeiro","Morro","Violão"],"1980年代","「卡罗索的泽」","歌颂在贫民窟办社区广播的真实人物。"],
+["Jovelina Pérola Negra","Feirinha da…","Pavuna",["Lapa","Penha","Glória"],"1980年代","「帕武纳的小集市」","「黑珍珠」Jovelina 的俏皮桑巴。"],
+["Só Pra Contrariar · Alexandre Pires","Essa Tal…","Liberdade",["Felicidade","Saudade","Paixão"],"1994","「所谓的自由」","90 年代 pagode 浪潮的大热单曲。"],
+["Thiaguinho","Buquê de…","Flores",["Rosas","Estrelas","Beijos"],"2012","「一束花」","离开 Exaltasamba 单飞后的热门曲。"],
+["Grupo Revelação · Xande de Pilares","Tá…","Escrito",["na Hora","Combinado","Tranquilo"],"2009","「早已写定」","近年最常被合唱的励志 pagode。"],
+["Chico César","À Primeira…","Vista",["Hora","Luz","Chance"],"1995","「第一眼」","因 Daniela Mercury 的翻唱红遍全国。"],
+["Ed Motta","Fora da…","Lei",["Casinha","Linha","Moda"],"1997","「法外之徒」","Tim Maia 的外甥，出自《Manual Prático…》专辑。"]
+];
+const MORE=`Jorge Ben Jor|Taj|Mahal|p|1972|泰姬陵
+Jorge Ben Jor|Que|Maravilha|f|1969|多么美妙
+Jorge Ben Jor|Oba, Lá Vem|Ela|x||哇，她来了
+Jorge Ben Jor|Bebete|Vãobora|x|1969|贝贝特，咱们走
+Jorge Ben Jor|Cadê|Tereza|p|1969|特蕾莎在哪儿
+Jorge Ben Jor|Os Alquimistas Estão|Chegando|v|1974|炼金术士们正在到来
+Jorge Ben Jor|Ponta de Lança|Africano|a|1976|非洲前锋
+Jorge Ben Jor|Xica da|Silva|p|1976|希卡·达·席尔瓦（殖民时期的传奇黑人女性）
+Jorge Ben Jor|O Telefone Tocou|Novamente|a|1970|电话又响了
+Jorge Ben Jor|Menina Mulher da Pele|Preta|a|1974|黑皮肤的少女
+Jorge Ben Jor|Por Causa de Você,|Menina|f|1963|都是因为你，姑娘
+Jorge Ben Jor|Engenho de|Dentro|p|1993|恩热纽-德-登特罗（里约街区）
+Jorge Ben Jor|Take It Easy My Brother|Charles|p|1969|放轻松，查尔斯兄弟
+Jorge Ben Jor|Charles, Anjo|45|x|1969|查尔斯，天使45
+Jorge Ben Jor|O Homem da Gravata|Florida|a|1974|打花领带的男人
+Jorge Ben Jor|Jorge da|Capadócia|p|1975|卡帕多细亚的乔治（圣乔治）
+Jorge Ben Jor|A Banda do Zé|Pretinho|p|1978|小黑泽的乐队
+Jorge Ben Jor|Negro É|Lindo|a|1971|黑人真美
+Jorge Ben Jor|Caramba!… Galileu da|Galileia|p|1972|天哪！加利利的伽利略
+Jorge Ben Jor|Errare Humanum|Est|x|1974|人孰无过（拉丁语）
+Jorge Ben Jor|Camisa 10 da|Gávea|p|1976|加维亚的10号球衣（致敬济科）
+Jorge Ben Jor|Salve|Simpatia|f|1979|向好人缘致敬
+Jorge Ben Jor|Rita|Jeep|p|1971|吉普车丽塔
+Jorge Ben Jor|Descobri Que Eu Sou um|Anjo|m|1969|我发现自己是个天使
+Jorge Ben Jor|Minha Teimosia, uma Arma pra Te|Conquistar|v|1974|我的倔强，是征服你的武器
+Jorge Ben Jor|Que|Pena|f|1969|真可惜
+Gilberto Gil|Esperando na|Janela|f|2000|在窗边等待
+Gilberto Gil|Vamos|Fugir|v|1984|我们逃吧
+Gilberto Gil|Não Chore|Mais|a|1979|别再哭了
+Gilberto Gil|Se Eu Quiser Falar com|Deus|p|1980|如果我想和上帝说话
+Gilberto Gil|Tempo|Rei|m|1984|时间之王
+Gilberto Gil|Super-Homem, a|Canção|f|1979|超人之歌
+Gilberto Gil|Sítio do Picapau|Amarelo|a|1977|黄啄木鸟农庄
+Gilberto Gil|Lamento|Sertanejo|a|1975|腹地悲歌
+Gilberto Gil|Eu Vim da|Bahia|p||我来自巴伊亚
+Gilberto Gil|Back in|Bahia|p|1972|回到巴伊亚
+Gilberto Gil|Ladeira da|Preguiça|f||懒惰坡（萨尔瓦多的一条街）
+Gilberto Gil|Filhos de|Gandhi|p|1975|甘地之子（萨尔瓦多的非裔狂欢团体）
+Gilberto Gil|Pela|Internet|f|1997|通过互联网
+Gilberto Gil|Punk da|Periferia|f|1983|郊区的朋克
+Gilberto Gil|A Raça|Humana|a|1984|人类
+Gilberto Gil|Nos Barracos da|Cidade|f|1985|在城市的棚屋里
+Gilberto Gil|Geleia|Geral|a|1968|大杂烩
+Gilberto Gil|Bat|Macumba|p|1968|蝙蝠·马库姆巴（文字游戏）
+Gilberto Gil|Aqui e|Agora|a|1977|此时此地
+Gilberto Gil|Babá|Alapalá|p|1977|巴巴·阿拉帕拉（约鲁巴祖灵）
+Gilberto Gil|Era|Nova|a|1977|新纪元
+Gilberto Gil|Maracatu|Atômico|a|1974|原子马拉卡图
+Gilberto Gil|A Gente Precisa Ver o|Luar|m|1981|我们需要看看月光
+Gilberto Gil|Oração pela Libertação da África do|Sul|p|1985|为南非解放祈祷
+Gilberto Gil|Cérebro|Eletrônico|a|1969|电子大脑
+Gilberto Gil|O Sonho|Acabou|v|1972|梦结束了
+Gilberto Gil|Meio de|Campo|m|1973|中场
+Gilberto Gil|Jeca|Total|a|1975|彻头彻尾的乡巴佬
+Gilberto Gil|Essa É pra Tocar no|Rádio|m|1975|这首是要在电台播的
+Gilberto Gil|Cores|Vivas|a|1981|鲜艳的色彩
+Gilberto Gil|A Linha e o|Linho|m|1983|线与亚麻布
+Gilberto Gil|Feliz por um|Triz|m|1984|差一点就幸福
+Gilberto Gil|Pessoa|Nefasta|a|1984|不祥之人
+Gilberto Gil|Máquina de|Ritmo|m|2008|节奏机器
+Gilberto Gil|Não Tenho Medo da|Morte|f|2008|我不怕死亡
+Milton Nascimento|Clube da|Esquina|f|1970|街角俱乐部
+Milton Nascimento|Nada Será Como|Antes|a|1972|一切都将不同于从前
+Milton Nascimento|Tudo Que Você Podia|Ser|v|1972|你本可以成为的一切
+Milton Nascimento|Cravo e|Canela|f|1972|丁香与肉桂
+Milton Nascimento|San|Vicente|p|1972|圣维森特
+Milton Nascimento|Para Lennon e|McCartney|p|1970|献给列侬和麦卡特尼
+Milton Nascimento|Ponta de|Areia|f|1975|沙之岬
+Milton Nascimento|Fé Cega, Faca|Amolada|a|1975|盲目的信仰，磨快的刀
+Milton Nascimento|Paula e|Bebeto|p|1975|保拉和贝贝托
+Milton Nascimento|Caçador de|Mim|x|1981|追寻自我的猎人
+Milton Nascimento|Encontros e|Despedidas|pl|1985|相逢与离别
+Milton Nascimento|Morro|Velho|a|1967|老山丘
+Milton Nascimento|Canção do|Sal|m||盐之歌
+Milton Nascimento|O Cio da|Terra|f|1977|大地的丰饶
+Milton Nascimento|Cálix|Bento|a|1976|受祝福的圣杯
+Milton Nascimento|Saudade dos Aviões da|Panair|p|1975|想念泛航的飞机
+Milton Nascimento|Certas|Canções|pl|1982|某些歌
+Milton Nascimento|Quem Sabe Isso Quer Dizer|Amor|m|2002|也许这就叫爱
+Milton Nascimento|Bola de Meia, Bola de|Gude|m|1988|袜子球，玻璃弹珠
+Milton Nascimento|Milagre dos|Peixes|pl|1973|鱼的奇迹
+Milton Nascimento|Peixinhos do|Mar|m|1980|海里的小鱼
+Milton Nascimento|A Lua|Girou|v||月亮转了
+Milton Nascimento|Beijo|Partido|a|1975|破碎的吻
+Milton Nascimento|Roupa|Nova|a|1980|新衣
+Milton Nascimento|Vera|Cruz|p|1968|真十字（巴西的旧称）
+Milton Nascimento|Pai|Grande|a|1969|伟大的父亲
+Milton Nascimento|Beco do|Mota|p|1969|莫塔巷
+Milton Nascimento|Três|Pontas|p|1967|特雷斯蓬塔斯（他长大的小城）
+Milton Nascimento|Nuvem|Cigana|a|1972|吉普赛云
+Milton Nascimento|Lágrima do|Sul|p|1985|南方的眼泪
+Milton Nascimento|Canções e|Momentos|pl|1987|歌与时刻
+Milton Nascimento|Coração|Civil|a|1981|公民之心
+Tim Maia|Vale|Tudo|x|1983|什么都行
+Tim Maia|Do Leme ao|Pontal|p|1986|从莱梅到蓬塔尔（里约海岸线）
+Tim Maia|Réu|Confesso|a|1973|认罪的被告
+Tim Maia|Eu Amo|Você|x|1970|我爱你
+Tim Maia|Coroné Antônio|Bento|p|1970|安东尼奥·本托上校
+Tim Maia|Não Vou|Ficar|v|1971|我不会留下
+Tim Maia|Imunização|Racional|a|1975|理性免疫
+Tim Maia|Bom|Senso|m|1975|理智
+Tim Maia|Ela|Partiu|v||她走了
+Tim Maia|A Festa do Santo|Reis|p|1971|三王节的庆典
+Tim Maia|Padre|Cícero|p|1970|西塞罗神父
+Tim Maia|Um Dia de|Domingo|m|1985|一个星期天
+Tim Maia|Acenda o|Farol|m|1978|点亮灯塔
+Tim Maia|O Caminho do|Bem|m|1976|善之路
+Tim Maia|Canário do|Reino|m|1972|王国的金丝雀
+Tim Maia|Lábios de|Mel|m||蜜糖般的嘴唇
+Tim Maia|Paixão|Antiga|a||旧情
+Cartola|Preciso Me|Encontrar|v|1976|我需要找到自己
+Cartola|O Sol|Nascerá|v|1974|太阳会升起
+Cartola|Cordas de|Aço|m|1976|钢弦
+Cartola|Tive|Sim|x|1974|是的，我有过
+Cartola|Disfarça e|Chora|v|1974|装作没事，然后哭
+Cartola|Quem Me Vê|Sorrindo|v|1974|看见我微笑的人
+Cartola|Peito|Vazio|a|1976|空荡的胸膛
+Cartola|Sala de|Recepção|f|1976|接待厅
+Cartola|Verde Que Te Quero|Rosa|a|1977|绿色，我愿你配粉红（Mangueira的颜色）
+Cartola|Corra e Olhe o|Céu|m|1974|跑去看看天空
+Cartola|Amor|Proibido|a|1974|禁忌之爱
+Cartola|Não Quero Mais Amar a|Ninguém|x|1936|我不想再爱任何人
+Cartola|Divina|Dama|f||神圣的女士
+Cartola|Tempos|Idos|a||逝去的时光
+Cartola|O Inverno do Meu|Tempo|m|1979|我岁月里的冬天
+Cartola|A Cor da|Esperança|f|1979|希望的颜色
+Elza Soares|Maria da Vila|Matilde|p|2015|马蒂尔德村的玛丽亚
+Elza Soares|Salve a|Mocidade|f|1974|向Mocidade桑巴学校致敬
+Elza Soares|Banho de|Fé|f|2018|信仰之浴
+Elza Soares|O Que Se|Cala|v|2018|被沉默的东西
+Elza Soares|Exu nas|Escolas|pl|2018|学校里的埃舒神
+Elza Soares|Deus É|Mulher|f|2018|上帝是女人
+Elza Soares|Planeta|Fome|f|2019|饥饿星球
+Elza Soares|Comportamento|Geral|a|2019|普遍行为
+Elza Soares|Dura na|Queda|f|2002|摔不垮的硬骨头
+Elza Soares|Do Cóccix até o|Pescoço|m|2002|从尾骨到脖子
+Elza Soares|Bom Dia,|Portela|p||早安，Portela
+Elza Soares|Pranto|Livre|a|1974|自由的泪
+Djavan|Fato|Consumado|a|1975|既成事实
+Djavan|Linha do|Equador|m|1992|赤道线
+Djavan|Um Amor|Puro|a|1999|纯粹的爱
+Djavan|Faltando um|Pedaço|m|1981|缺了一块
+Djavan|Nem um|Dia|m|1996|一天也没有
+Djavan|Boa|Noite|f|1992|晚安
+Djavan|Mal de|Mim|x||我的坏处
+Djavan|Tanta|Saudade|f|1983|这么多思念
+Djavan|Estória de|Cantador|m||歌者的故事
+Djavan|Maria das|Mercedes|p|1976|梅塞德斯的玛丽亚
+Djavan|Cara de|Índio|m|1978|印第安人的脸
+Djavan|Morena de|Endoidecer|v||让人发疯的黑发姑娘
+Djavan|Lambada de|Serpente|f|1980|蛇的鞭打
+Djavan|Pedro|Brasil|p||佩德罗·巴西
+Alcione|Meu|Ébano|m|2005|我的乌木
+Alcione|Estranha|Loucura|f|1987|奇怪的疯狂
+Alcione|Gostoso|Veneno|m|1979|美味的毒药
+Alcione|Garoto|Maroto|a|1986|调皮的小伙子
+Alcione|Faz uma Loucura por|Mim|x||为我疯狂一次
+Alcione|Rio|Antigo|a|1979|旧日里约
+Alcione|Pandeiro É Meu|Nome|m||铃鼓是我的名字
+Alcione|Ou Ela ou|Eu|x||不是她就是我
+Alcione|Meu Vício É|Você|x||我的瘾就是你
+Alcione|Além da|Cama|f||床以外
+Alcione|Pode|Esperar|v||你就等着吧
+Alcione|Figa de|Guiné|p|1972|几内亚的护身符
+Alcione|Menino sem|Juízo|m||不懂事的男孩
+Alcione|Qualquer Dia|Desses|x||总有那么一天
+Alcione|Um Ser de|Luz|f|1983|光之人（纪念Clara Nunes）
+Alcione|Cajueiro|Velho|a||老腰果树
+Alcione|O Que Eu Faço|Amanhã|a||我明天怎么办
+Martinho da Vila|O Pequeno|Burguês|m|1969|小资产者
+Martinho da Vila|Casa de|Bamba|m|1969|高手之家
+Martinho da Vila|Madalena do|Jucu|p|1989|茹库的玛达莱娜
+Martinho da Vila|Pra Que|Dinheiro|m|1969|要钱干什么
+Martinho da Vila|Segure|Tudo|x|1971|抓住一切
+Martinho da Vila|Sonho de um|Sonho|m|1980|梦中之梦
+Martinho da Vila|Tom|Maior|a|1969|大调
+Martinho da Vila|Onde o Brasil Aprendeu a|Liberdade|f|1972|巴西学会自由的地方
+Martinho da Vila|Iaiá do Cais|Dourado|a|1969|金色码头的小姐
+Martinho da Vila|Renascer das|Cinzas|pl|1974|从灰烬中重生
+Martinho da Vila|Menina|Moça|f||少女
+Martinho da Vila|Tá Delícia, Tá|Gostoso|a|1995|真香，真好吃
+Martinho da Vila|Quatro Séculos de Modas e|Costumes|pl|1968|四个世纪的风尚与习俗
+Martinho da Vila|Visgo de|Jaca|f||菠萝蜜的黏胶
+Martinho da Vila|Assim Não,|Zambi|p|1979|别这样，赞比神
+Martinho da Vila|Pra Tudo Se Acabar na|Quarta-Feira|f|1984|让一切在周三结束（圣灰星期三）
+Vila Isabel · Luiz Carlos da Vila|Kizomba, a Festa da|Raça|f|1988|基宗巴，种族的盛宴
+Paulinho da Viola|Pecado|Capital|a|1975|大罪
+Paulinho da Viola|Coração|Leviano|a|1978|轻浮的心
+Paulinho da Viola|Sinal|Fechado|a|1969|红灯
+Paulinho da Viola|Onde a Dor Não Tem|Razão|f|1981|痛苦没有道理的地方
+Paulinho da Viola|Para Ver as|Meninas|pl|1971|为了看姑娘们
+Paulinho da Viola|Eu Canto|Samba|m|1989|我唱桑巴
+Paulinho da Viola|Guardei Minha|Viola|f||我收起了我的琴
+Paulinho da Viola|Choro|Negro|a|1973|黑色肖罗曲
+Paulinho da Viola|Roendo as|Unhas|pl|1973|咬指甲
+Paulinho da Viola|No Pagode do|Vavá|p||在瓦瓦的桑巴聚会上
+Paulinho da Viola|Tudo Se|Transformou|v||一切都变了
+Paulinho da Viola|Amor à|Natureza|f|1975|热爱自然
+Paulinho da Viola|Prisma|Luminoso|a|1983|发光的棱镜
+Paulinho da Viola|Sei Lá,|Mangueira|p|1968|谁知道呢，Mangueira
+Paulinho da Viola|Coisas do Mundo, Minha|Nega|f|1968|世间事啊，我的姑娘
+Paulinho da Viola|14|Anos|pl||十四岁
+Paulinho da Viola|Jurar com|Lágrimas|pl||含泪发誓
+Paulinho da Viola|Rumo dos|Ventos|pl||风的方向
+Paulinho da Viola|Lapa em Três|Tempos|pl|1971|三拍子的拉帕
+Dona Ivone Lara|Alguém Me|Avisou|v|1980|有人提醒过我
+Dona Ivone Lara|Sorriso|Negro|a|1981|黑色的微笑
+Dona Ivone Lara|Mas Quem Disse Que Eu Te|Esqueço|v||谁说我会忘了你
+Dona Ivone Lara|Minha|Verdade|f||我的真相
+Dona Ivone Lara|Nasci pra Sonhar e|Cantar|v||我生来做梦和歌唱
+Dona Ivone Lara|Sereia|Guiomar|p||美人鱼吉奥玛
+Dona Ivone Lara|Candeeiro da|Vovó|f||奶奶的油灯
+Dona Ivone Lara|Samba, Minha|Raiz|f||桑巴，我的根
+Dona Ivone Lara|Força da|Imaginação|f||想象的力量
+Silas de Oliveira · Império Serrano|Aquarela|Brasileira|a|1964|巴西水彩画
+Silas de Oliveira · Império Serrano|Heróis da|Liberdade|f|1969|自由的英雄
+Silas de Oliveira · Dona Ivone Lara|Os Cinco Bailes da História do|Rio|p|1965|里约历史上的五场舞会
+Wilson Simonal|Sá|Marina|p|1968|玛丽娜小姐
+Wilson Simonal|Meu Limão, Meu|Limoeiro|m|1966|我的柠檬，我的柠檬树
+Wilson Simonal|Mamãe Passou Açúcar em|Mim|x|1966|妈妈在我身上抹了糖
+Wilson Simonal|Tributo a Martin Luther|King|p|1967|致敬马丁·路德·金
+Wilson Simonal|Vesti|Azul|a|1967|我穿了蓝色
+Wilson Simonal|Balanço Zona|Sul|p||南区摇摆
+Wilson Simonal|Mustang Cor de|Sangue|m|1969|血色的野马跑车
+Wilson Simonal|Aqui É o País do|Futebol|m|1970|这里是足球之国
+Wilson Simonal|Menininha do|Portão|m||门口的小姑娘
+Jair Rodrigues|Majestade, o|Sabiá|m|1985|陛下，画眉鸟
+Jair Rodrigues|Festa para um Rei|Negro|a|1971|为黑人国王举办的盛宴
+Jair Rodrigues|Triste|Madrugada|f||悲伤的凌晨
+Jair Rodrigues|Bloco da|Solidão|f||孤独的方阵
+Jair Rodrigues|Boi da Cara|Preta|a||黑脸牛
+Jair Rodrigues|Orgulho de um|Sambista|m|1973|桑巴人的骄傲
+Luiz Melodia|Estácio, Holly|Estácio|p|1973|埃斯塔西奥，神圣的埃斯塔西奥
+Luiz Melodia|Juventude|Transviada|a|1975|迷途的青春
+Luiz Melodia|Vale Quanto|Pesa|v|1973|值多少看多重
+Luiz Melodia|Farrapo|Humano|a|1973|人形破布
+Luiz Melodia|Negro|Gato|m|1980|黑猫
+Luiz Melodia|Dores de|Amores|pl||爱的伤痛
+Luiz Melodia|Mico de|Circo|m|1978|马戏团的猴子
+Sandra de Sá|Retratos e|Canções|pl|1986|照片与歌
+Sandra de Sá|Bye Bye|Tristeza|f|1988|再见，悲伤
+Sandra de Sá|Joga|Fora|a|1986|扔掉
+Sandra de Sá|Demônio|Colorido|a|1980|彩色的恶魔
+Sandra de Sá|Enredo do Meu|Samba|m|1984|我的桑巴的故事
+Sandra de Sá|Soul de|Verão|m||夏日灵魂
+Seu Jorge|Tive|Razão|f|2004|我是对的
+Seu Jorge|É Isso|Aí|a|2005|就是这样
+Seu Jorge|São|Gonça|p|2001|圣贡萨洛（里约邻市的昵称）
+Seu Jorge|América do|Norte|p|2007|北美洲
+Seu Jorge|Quem Não Quer Sou|Eu|x|2011|不想要的是我
+Seu Jorge|Dia de|Comemorar|v|2011|庆祝的日子
+Seu Jorge|Ela É|Bipolar|a|2015|她阴晴不定
+Seu Jorge|Alma de|Guerreiro|m|2015|战士的灵魂
+Seu Jorge|Eu Sou|Favela|f||我就是贫民窟
+Emicida|Hoje|Cedo|a|2013|今天早些时候
+Emicida|Boa|Esperança|f|2015|美好的希望
+Emicida|Pantera|Negra|a|2018|黑豹
+Emicida|Pequenas Alegrias da Vida|Adulta|a|2019|成年生活的小确幸
+Emicida|Quem Tem um Amigo Tem|Tudo|x|2019|有朋友的人拥有一切
+Emicida|Eminência|Parda|a|2019|幕后人物
+Emicida|Dedo na|Ferida|f|2012|手指戳在伤口上
+Emicida|Rua|Augusta|p||奥古斯塔街（圣保罗）
+Emicida|Eu Gosto|Dela|x|2010|我喜欢她
+Emicida|Zica, Vai|Lá|a||厉害的，上吧
+Emicida|O Glorioso Retorno de Quem Nunca Esteve|Aqui|a|2013|从未来过此地之人的光荣归来
+Emicida|Sobre Crianças, Quadris, Pesadelos e Lições de|Casa|f|2015|关于孩子、胯、噩梦与家庭作业
+Emicida|Pra Quem Já Mordeu um Cachorro por Comida, Até Que Eu Cheguei|Longe|a|2009|对曾为食物咬过狗的人来说，我走得够远了
+Iza|Meu|Talismã|m|2019|我的护身符
+Iza|Sem|Filtro|m|2021|无滤镜
+Iza|Fé nas|Maluca|pl|2023|相信疯丫头们
+Iza|Quem Sabe Sou|Eu|x|2016|也许是我
+Iza|Corda|Bamba|a|2018|松垮的钢丝
+Iza|Saudade|Daquilo|x|2018|想念那个
+Iza|Mó|Paz|f|2022|超级平静
+Iza|Uma Vida É Pouco pra Te|Amar|v|2023|一辈子不够爱你
+Ludmilla|Te Ensinei|Certin|a|2015|我把你教得好好的
+Ludmilla|24 Horas por|Dia|m|2015|一天24小时
+Ludmilla|Sou|Eu|x|2016|是我
+Ludmilla|Solta a|Batida|f|2018|放出节拍
+Ludmilla|Jogando|Sujo|a|2018|玩脏的
+Ludmilla|Favela|Chegou|v|2019|贫民窟来了
+Ludmilla|Onda|Diferente|a|2019|不一样的浪
+Ludmilla|A Boba Fui|Eu|x|2019|傻的是我
+Ludmilla|Cobra|Venenosa|a|2020|毒蛇
+Ludmilla|Rainha da|Favela|f|2020|贫民窟女王
+Ludmilla|Amor|Difícil|a|2020|艰难的爱
+Ludmilla|Sintomas de|Prazer|m|2022|愉悦的症状
+Ludmilla|Maria|Joana|p|2022|玛丽亚·若阿娜
+Ludmilla|Sou|Má|a|2023|我很坏
+Ludmilla|Brigas|Demais|a|2023|吵得太多
+Ludmilla|Nasci pra|Vencer|v|2023|我生来就是要赢
+Ludmilla|Fala Mal de|Mim|x||说我坏话
+Ludmilla|Não Quero|Mais|a|2015|我不想要了
+Ludmilla|Sem|Querer|v|2014|无意间
+Ludmilla|Gato|Siamês|a|2022|暹罗猫
+Liniker|Louise du|Brésil|p|2015|巴西的露易丝
+Liniker|Sem Nome, mas com|Endereço|m|2016|没有名字，却有地址
+Liniker|Baby|95|x|2021|宝贝95
+Liniker|Antes de|Tudo|x|2021|首先
+Liniker|Diz Quanto|Custa|v|2021|说说要多少钱
+Liniker|Índigo Borboleta|Anil|a|2021|靛蓝蝴蝶
+Liniker|Veludo|Marrom|a|2024|棕色天鹅绒
+Liniker|Ao Teu|Lado|m|2024|在你身旁
+Liniker|Pote de|Ouro|m|2024|金罐
+Liniker|Me Ajude a Salvar os|Domingos|pl|2024|帮我拯救星期天
+Liniker|Deixa|Estar|v|2024|随它去
+Lazzo Matumbi|Me Abraça e Me|Beija|v||抱我，吻我
+Lazzo Matumbi|Alegria da|Cidade|f||城市的欢乐
+Timbalada · Carlinhos Brown|Água|Mineral|a|1996|矿泉水
+Timbalada · Carlinhos Brown|Toque de|Timbaleiro|m|1994|廷巴鼓手的鼓点
+Timbalada · Carlinhos Brown|Margarida|Perfumada|a|1995|芬芳的雏菊
+Timbalada · Carlinhos Brown|Canto pro|Mar|m|1993|唱给大海
+Timbalada · Carlinhos Brown|Mimar|Você|x|1996|宠着你
+Carlinhos Brown（曲）|Meia Lua|Inteira|a|1989|完整的半月（卡波耶拉招式）
+Tribalistas · Carlinhos Brown|Velha|Infância|f|2002|旧时童年
+Tribalistas · Carlinhos Brown|Já Sei|Namorar|v|2002|我已经会谈恋爱了
+Tribalistas · Carlinhos Brown|Passe em|Casa|f|2002|来家里坐坐
+Racionais MC's|Negro|Drama|m|2002|黑人的戏剧
+Racionais MC's|Vida|Loka|a|2002|疯狂人生
+Racionais MC's|Jesus|Chorou|v|2002|耶稣哭了
+Racionais MC's|Capítulo 4, Versículo|3|x|1997|第4章第3节
+Racionais MC's|Fórmula Mágica da|Paz|f|1997|和平的魔法公式
+Racionais MC's|Mágico de|Oz|p|1997|奥兹的魔法师
+Racionais MC's|Tô Ouvindo Alguém Me|Chamar|v|1997|我听见有人在叫我
+Racionais MC's|Homem na|Estrada|f|1993|路上的男人
+Racionais MC's|Fim de Semana no|Parque|m|1993|公园的周末
+Racionais MC's|Mano na Porta do|Bar|m|1993|酒吧门口的兄弟
+Racionais MC's|Pânico na Zona|Sul|p|1990|南区恐慌
+Racionais MC's|Voz|Ativa|a|1992|积极的声音
+Racionais MC's|Periferia É|Periferia|f|1997|郊区就是郊区
+Racionais MC's|Rapaz|Comum|a|1997|普通小伙
+Racionais MC's|A Vida É|Desafio|m|2002|生活就是挑战
+Racionais MC's|Da Ponte pra|Cá|a|2002|桥的这一边
+Racionais MC's|1 por Amor, 2 por|Dinheiro|m|2002|一为爱，二为钱
+Racionais MC's|Estilo|Cachorro|a|2002|浪子作风
+Racionais MC's|Mil Faces de um Homem|Leal|a|2012|忠诚之人的千面
+Racionais MC's|Tempos|Difíceis|a|1990|艰难时代
+Racionais MC's|Holocausto|Urbano|a|1990|都市浩劫
+Racionais MC's|Racistas|Otários|pl|1990|种族主义蠢货
+Racionais MC's|Beco sem|Saída|f|1990|死胡同
+Racionais MC's|Negro|Limitado|a|1992|受限的黑人
+Racionais MC's|Sobrevivendo no|Inferno|m|1997|在地狱中求生
+Racionais MC's|Nada Como um Dia Após o Outro|Dia|m|2002|没什么比得上日复一日
+Racionais MC's|Cores &|Valores|pl|2014|颜色与价值
+Racionais MC's|Raio X do|Brasil|p|1993|巴西的X光片
+Racionais MC's|Em Qual Mentira Vou|Acreditar|v|1997|我该相信哪个谎言
+Racionais MC's|Expresso da|Meia-Noite|f|2002|午夜快车
+Racionais MC's|Crime Vai e|Vem|v|2002|罪案来来去去
+Racionais MC's|12 de|Outubro|m|2002|10月12日
+Racionais MC's|De Volta à|Cena|f|2002|重返现场
+Thiaguinho|Caraca,|Muleke!|x|2014|哇塞，小子！
+Thiaguinho|Ousadia &|Alegria|f|2012|大胆与快乐
+Thiaguinho|Sou o Cara pra|Você|x|2012|我就是适合你的人
+Thiaguinho|Vamo Que|Vamo|x|2014|走起走起
+Thiaguinho|Energia|Surreal|a|2016|超现实的能量
+Thiaguinho|Ponto|Fraco|a||弱点
+Thiaguinho|Falta|Você|x|2021|少了你
+Exaltasamba|Me Apaixonei pela Pessoa|Errada|a|1998|我爱上了错的人
+Exaltasamba|Livre pra|Voar|v|2007|自由飞翔
+Exaltasamba|Tá Vendo Aquela|Lua|f|2010|看见那月亮了吗
+Exaltasamba|Desliga e|Vem|v||挂了电话过来
+Exaltasamba|Cartão|Postal|a||明信片
+Exaltasamba|Viver sem|Ti|x|2011|没有你的生活
+Péricles|Até Que|Durou|v||居然还撑了一阵
+Péricles|Final de|Tarde|f||傍晚
+Péricles|Melhor Eu|Ir|v|2015|我还是走吧
+Péricles|Linguagem dos|Olhos|pl|2012|眼睛的语言
+Péricles|Se Eu Largar o|Freio|m|2012|如果我松开刹车
+Péricles|Costumes|Iguais|a||相同的习惯
+Péricles|Cuidado|Cupido|p||小心，丘比特
+Só Pra Contrariar · Alexandre Pires|Depois do|Prazer|m|1997|欢愉之后
+Só Pra Contrariar · Alexandre Pires|Que Se Chama|Amor|m|1993|它名叫爱
+Só Pra Contrariar · Alexandre Pires|Meu Jeito de|Ser|v|1994|我的样子
+Só Pra Contrariar · Alexandre Pires|Sai da Minha|Aba|f|1999|别蹭我
+Só Pra Contrariar · Alexandre Pires|Quando É|Amor|m|1997|当那是爱
+Só Pra Contrariar · Alexandre Pires|Você Virou|Saudade|f|2000|你变成了思念
+Alexandre Pires|Eu Sou o|Samba|m||我就是桑巴
+Alexandre Pires|A Chave É o Seu|Perdão|m||钥匙就是你的原谅
+Raça Negra|Cheia de|Manias|pl|1992|一身小毛病
+Raça Negra|É Tarde|Demais|a|1995|太迟了
+Raça Negra|Dona do Meu|Coração|m||我心的主人
+Raça Negra|Jeito|Felino|a||猫一样的姿态
+Raça Negra|Deus Me|Livre|v||上帝保佑别这样
+Raça Negra|Quando Te|Encontrei|v||当我遇见你
+Raça Negra|Me Leva Junto com|Você|x||带我一起走
+Raça Negra|Te Quero|Comigo|x||想要你和我在一起
+Raça Negra|Doce|Paixão|f||甜蜜的激情
+Raça Negra|Vida|Cigana|a||吉普赛人生
+Belo|Tua|Boca|f||你的嘴
+Belo|Pura|Adrenalina|f|2010|纯粹的肾上腺素
+Soweto · Belo|Farol das|Estrelas|pl|1999|星辰灯塔
+Soweto · Belo|Refém do|Coração|m||心的人质
+Soweto · Belo|Antes de Dizer|Adeus|m||说再见之前
+Soweto · Belo|Não Foi à|Toa|x||并非无缘无故
+Molejo|Brincadeira de|Criança|f|1997|孩子的游戏
+Molejo|Dança da|Vassoura|f|1997|扫帚舞
+Molejo|Samba|Diferente|a||不一样的桑巴
+Negritude Júnior|Cohab|City|p||廉租房城
+Negritude Júnior|Beijo|Geladinho|a||冰凉的吻
+Os Travessos|Sorria Que Eu Estou Te|Filmando|v|1999|笑一个，我在拍你
+Os Travessos|Quando a Gente|Ama|v||当我们相爱
+Os Travessos|Meu|Querubim|m||我的小天使
+Pixote|Mande um|Sinal|m||给个信号
+Pixote|Brilho de|Cristal|m||水晶的光
+Pixote|Nem de|Graça|f||白送都不要
+Pixote|Fã de|Carteirinha|f||持证铁粉
+Katinguelê|Recado à Minha|Amada|f|1996|给我爱人的口信
+Katinguelê|No Compasso do|Criador|m|1996|在造物主的节拍里
+Ferrugem|Pirata e|Tesouro|m|2018|海盗与宝藏
+Ferrugem|Sinto Sua|Falta|f|2018|我想你
+Ferrugem|O Som do|Tambor|m||鼓的声音
+Mumuzinho|Eu Mereço Ser|Feliz|a|2016|我值得幸福
+Dilsinho|Péssimo|Negócio|m|2018|糟糕的买卖
+Dilsinho|Pouco a|Pouco|m|2019|一点一点
+Dilsinho|12|Horas|pl|2018|十二小时
+Dilsinho|Santo|Forte|a|2019|强大的守护神
+Dilsinho|Baby Me|Atende|v|2021|宝贝，接我电话
+Dilsinho|Onze e|Pouquinha|a||十一点多一点
+Dilsinho|Cansei de|Farra|f||玩腻了
+Grupo Revelação · Xande de Pilares|Deixa|Acontecer|v||让它发生
+Grupo Revelação · Xande de Pilares|Coração|Radiante|a||灿烂的心
+Grupo Revelação · Xande de Pilares|Velocidade da|Luz|f|2008|光速
+Grupo Revelação · Xande de Pilares|Grades do|Coração|m||心的栅栏
+Grupo Revelação · Xande de Pilares|Baixa Essa|Guarda|f||放下戒备
+Grupo Revelação · Xande de Pilares|Essência da|Paixão|f||激情的本质
+Grupo Revelação · Xande de Pilares|Compasso do|Amor|m||爱的节拍
+Grupo Revelação · Xande de Pilares|Ajoelhou Tem Que|Rezar|v||跪下了就得祈祷
+Grupo Revelação · Xande de Pilares|Trilha do|Amor|m||爱的小径
+Grupo Revelação · Arlindo Cruz|Samba de|Arerê|m||热闹的桑巴
+Arlindo Cruz|Meu|Lugar|m|2007|我的地方
+Arlindo Cruz|Camarão Que Dorme a Onda|Leva|v||睡着的虾会被浪带走
+Arlindo Cruz|Ainda É Tempo pra Ser|Feliz|a||现在幸福还来得及
+Arlindo Cruz|A Pureza da|Flor|f||花的纯洁
+Arlindo Cruz|Meu Nome É|Favela|f||我的名字是贫民窟
+Arlindo Cruz|Sambista|Perfeito|a|2007|完美的桑巴人
+Arlindo Cruz|Batuques do Meu|Lugar|m|2012|我家乡的鼓声
+Fundo de Quintal|Do Fundo do Nosso|Quintal|m|1987|从我们后院深处
+Fundo de Quintal|Nosso|Grito|m||我们的呐喊
+Fundo de Quintal|Só pra|Contrariar|v|1986|只为唱反调
+Fundo de Quintal|A Batucada dos Nossos|Tantãs|pl|1993|我们的鼓声
+Fundo de Quintal|Parabéns pra|Você|x||恭喜你
+Fundo de Quintal|E Eu Não Fui|Convidado|a||而我没被邀请
+Fundo de Quintal|Banho de|Felicidade|f||幸福之浴
+Fundo de Quintal|Amor dos|Deuses|pl||众神之爱
+Fundo de Quintal|Boca sem|Dente|m||没牙的嘴
+Jorge Aragão|Vou|Festejar|v|1978|我要庆祝
+Jorge Aragão|Coisinha do|Pai|m|1979|爸爸的小宝贝
+Jorge Aragão|Eu e Você|Sempre|a||我和你，永远
+Jorge Aragão|Papel de|Pão|m||面包纸
+Jorge Aragão|Loucuras de uma|Paixão|f||一段激情的疯狂
+Jorge Aragão|Moleque|Atrevido|a||放肆的小子
+Jorge Aragão|Logo|Agora|a||偏偏是现在
+Jorge Aragão|Abuso de|Poder|m||滥用权力
+Jorge Aragão|Doce|Amizade|f||甜蜜的友谊
+Almir Guineto|Mel na|Boca|f|1986|嘴里的蜜
+Almir Guineto|Lama nas|Ruas|pl|1986|街上的泥
+Almir Guineto|Insensato|Destino|m||荒唐的命运
+Almir Guineto|Saco|Cheio|a||受够了
+Almir Guineto|Corda no|Pescoço|m||脖子上的绳索
+Jovelina Pérola Negra|Sorriso|Aberto|a|1988|敞开的笑容
+Jovelina Pérola Negra|Bagaço da|Laranja|f|1985|橙子渣
+Jovelina Pérola Negra|Luz do|Repente|m|1987|即兴之光
+Jovelina Pérola Negra|Sonho|Juvenil|a||少年的梦
+Jovelina Pérola Negra|O Dia Se|Zangou|v||白昼发怒了
+Jovelina Pérola Negra|Menina Você|Bebeu|v||姑娘你喝酒了
+Leci Brandão|Isso É Fundo de|Quintal|m|1985|这就是后院
+Leci Brandão|Papai|Vadiou|v||爸爸去浪了
+Leci Brandão|Só Quero Te|Namorar|v||我只想和你谈恋爱
+Leci Brandão|Ombro|Amigo|a|1977|朋友的肩膀
+Leci Brandão|As Coisas Que Mamãe Me|Ensinou|v||妈妈教我的事
+Leci Brandão|Essa Tal|Criatura|f|1980|这个家伙
+Leci Brandão|Anjos da|Guarda|f||守护天使
+Leci Brandão|Fogueira de uma|Paixão|f||一段激情的篝火
+Clementina de Jesus|Marinheiro|Só|a||孤独的水手
+Clementina de Jesus|Cangoma Me|Chamou|v||鼓声召唤了我
+Clementina de Jesus|Embala|Eu|x||摇我入睡
+Clementina de Jesus|Moro na|Roça|f||我住在乡下
+Pixinguinha|Um a|Zero|m|1919|一比零
+Pixinguinha|Vou|Vivendo|v||我就这么活着
+Pixinguinha|Naquele|Tempo|m||在那个年代
+Pixinguinha|Sofres Porque|Queres|v||你受苦是因为你愿意
+Pixinguinha|Segura|Ele|x||抓住他
+Pixinguinha|Urubu|Malandro|a||狡猾的秃鹫
+Pixinguinha|Os Oito|Batutas|pl||八位高手
+Pixinguinha|Mundo|Melhor|a||更好的世界
+Pixinguinha|Fala|Baixinho|a||小声说
+Pixinguinha|Isso É Que É|Viver|v||这才叫生活
+Pixinguinha|Página de|Dor|f||痛苦的一页
+Pixinguinha|Descendo a|Serra|f||下山
+Pixinguinha|Ainda Me|Recordo|v||我还记得
+Pixinguinha|Patrão, Prenda Seu|Gado|m||老板，把你的牛拴好
+Donga|Pelo|Telefone|m|1917|通过电话（公认的第一首桑巴唱片）
+João da Baiana|Batuque na|Cozinha|f||厨房里的鼓点
+João da Baiana|Cabide de|Molambo|m|1932|破布衣架
+Heitor dos Prazeres|Pierrô|Apaixonado|a|1936|坠入爱河的皮埃罗
+Heitor dos Prazeres|Mulher de|Malandro|m|1932|混混的女人
+Bide e Marçal|Agora É|Cinza|f|1933|如今已成灰
+Nelson Cavaquinho|Juízo|Final|a|1973|最后的审判
+Nelson Cavaquinho|Folhas|Secas|a|1973|枯叶
+Nelson Cavaquinho|Luz|Negra|a||黑色的光
+Nelson Cavaquinho|Quando Eu Me Chamar|Saudade|f||当我的名字叫思念
+Nelson Cavaquinho|Pranto de|Poeta|m||诗人的眼泪
+Nelson Cavaquinho|Degraus da|Vida|f||人生的台阶
+Nelson Cavaquinho|Vou|Partir|v||我要离开
+Nelson Cavaquinho|Minha|Festa|f||我的派对
+Nelson Cavaquinho|Mulher sem|Alma|f||没有灵魂的女人
+Nelson Cavaquinho|O Bem e o|Mal|m||善与恶
+Nelson Cavaquinho|Eu e as|Flores|pl||我和花
+Nelson Cavaquinho|Duas Horas da|Manhã|f||凌晨两点
+Lupicínio Rodrigues|Esses|Moços|pl|1948|这些小伙子
+Lupicínio Rodrigues|Cadeira|Vazia|a|1950|空椅子
+Lupicínio Rodrigues|Ela Disse-me|Assim|a|1959|她这样对我说
+Lupicínio Rodrigues|Quem Há de|Dizer|v|1948|谁能说得清
+Lupicínio Rodrigues|Maria|Rosa|p|1950|玛丽亚·罗莎
+Ataulfo Alves|Na Cadência do|Samba|m|1962|在桑巴的节奏里
+Ataulfo Alves|Leva Meu|Samba|m|1941|带走我的桑巴
+Ataulfo Alves|Meus Tempos de|Criança|f|1956|我的童年时光
+Ataulfo Alves|Laranja|Madura|a||熟橙子
+Ataulfo Alves|Atire a Primeira|Pedra|f|1944|扔出第一块石头
+Ataulfo Alves|O Bonde de São|Januário|p|1940|圣雅努阿里奥的电车
+Ataulfo Alves|Errei,|Sim|x|1950|是的，我错了
+Ataulfo Alves|Você Passa, Eu Acho|Graça|f|1968|你走过，我觉得好笑
+Wilson Batista|Lenço no|Pescoço|m|1933|脖子上的围巾
+Wilson Batista|Acertei no|Milhar|m|1940|我中了头奖
+Wilson Batista|Meu Mundo É|Hoje|a||我的世界就是今天
+Wilson Batista|Chico|Brito|p|1949|希科·布里托
+Wilson Batista|Oh! Seu|Oscar|p|1939|哦！奥斯卡先生
+Wilson Batista|Mãe|Solteira|a|1954|单身母亲
+Wilson Batista|Samba|Rubro-Negro|a|1955|红黑桑巴（弗拉门戈队）
+Geraldo Pereira|Falsa|Baiana|f|1944|假巴伊亚女人
+Geraldo Pereira|Sem|Compromisso|m|1944|没有约束
+Geraldo Pereira|Bolinha de|Papel|m|1945|小纸团
+Geraldo Pereira|Pisei num|Despacho|m|1947|我踩到了祭品
+Geraldo Pereira|Ministério da|Economia|f|1951|经济部
+Ismael Silva|Se Você|Jurar|v|1931|如果你发誓
+Ismael Silva|Para Me Livrar do|Mal|m|1932|为了让我摆脱不幸
+Ismael Silva|Nem É Bom|Falar|v|1931|还是不说为好
+Ismael Silva|Tristezas Não Pagam|Dívidas|pl||悲伤还不了债
+Ismael Silva|O Que Será de|Mim|x|1931|我会怎样
+Assis Valente|Brasil|Pandeiro|m|1940|巴西铃鼓
+Assis Valente|Camisa|Listrada|a|1937|条纹衫
+Assis Valente|Boas|Festas|pl|1933|节日快乐
+Assis Valente|Cai, Cai,|Balão|m|1933|落下吧，气球
+Assis Valente|E o Mundo Não Se|Acabou|v|1938|世界并没有终结
+Assis Valente|Uva de|Caminhão|m|1939|卡车上的葡萄
+Assis Valente|Fez|Bobagem|f|1942|干了傻事
+Assis Valente|Minha Embaixada|Chegou|v|1934|我的队伍到了
+Candeia|Dia de|Graça|f|1970|恩典之日
+Candeia|Filosofia do|Samba|m|1971|桑巴的哲学
+Candeia|De Qualquer|Maneira|f|1971|无论如何
+Candeia|Pintura sem|Arte|f|1978|没有艺术的画
+Candeia|Testamento de|Partideiro|m||桑巴歌手的遗嘱
+Candeia|O Mar|Serenou|v|1975|大海平静了
+Candeia|Samba da|Antiga|f||老派桑巴
+Candeia|Sou Mais o|Samba|m|1977|我更爱桑巴
+Candeia|Expressão do Teu|Olhar|m||你眼神的表情
+Candeia|Luz da|Inspiração|f||灵感之光
+Candeia|Anjo|Moreno|a||黝黑的天使
+Monsueto|Mora na|Filosofia|f|1955|想开点（住在哲学里）
+Monsueto|A Fonte|Secou|v|1954|泉水干了
+Monsueto|Me Deixa em|Paz|f|1952|让我清静
+Monsueto|Lamento da|Lavadeira|f|1956|洗衣妇的哀叹
+Zé Keti|Máscara|Negra|a|1967|黑色面具
+Zé Keti|Diz Que Fui por|Aí|a|1964|就说我去那边了
+Zé Keti|Acender as|Velas|pl|1965|点燃蜡烛
+Zé Keti|Malvadeza|Durão|p||硬汉马尔瓦德扎
+Zé Keti|Amor|Passageiro|a||短暂的爱
+Nelson Sargento|Agoniza Mas Não|Morre|v|1978|奄奄一息却不会死
+Nelson Sargento|Falso Amor|Sincero|a||虚假的真爱
+Nelson Sargento|Encanto da|Paisagem|f||风景的魅力
+Nelson Sargento|Cântico à|Natureza|f|1955|自然颂歌
+Monarco|Coração em|Desalinho|m||凌乱的心
+Monarco|Vai|Vadiar|v||去浪吧
+Monarco|Tudo Menos|Amor|m||除了爱什么都行
+Monarco|Passado de|Glória|f|1970|辉煌的过去
+Monarco|Proposta|Amorosa|a||爱的提议
+Roberto Ribeiro|Todo Menino É um|Rei|m|1978|每个男孩都是国王
+Roberto Ribeiro|Estrela de|Madureira|p|1975|马杜雷拉之星
+Wilson das Neves|O Samba É Meu|Dom|m|1996|桑巴是我的天赋
+Wilson das Neves|O Dia em Que o Morro Descer e Não For|Carnaval|m|1996|山上的人下来却不是为了狂欢节的那天
+Wilson das Neves|Grande|Hotel|m|1996|大饭店
+Wilson Moreira e Nei Lopes|Goiabada|Cascão|a||硬壳番石榴膏
+Wilson Moreira e Nei Lopes|Coisa da|Antiga|f|1977|老派的东西
+Wilson Moreira e Nei Lopes|Senhora|Liberdade|f|1979|自由女士
+Noite Ilustrada|Volta por|Cima|a|1962|东山再起
+Noite Ilustrada|O Neguinho e a|Senhorita|f|1965|黑小伙与小姐
+Agostinho dos Santos|Manhã de|Carnaval|m|1959|狂欢节的早晨
+Agostinho dos Santos|Estrada do|Sol|m|1958|太阳之路
+Agostinho dos Santos|Balada|Triste|a|1958|悲伤的歌谣
+Johnny Alf|Eu e a|Brisa|f|1967|我和微风
+Johnny Alf|Rapaz de|Bem|m|1955|好小伙
+Johnny Alf|Ilusão à|Toa|x|1961|无谓的幻想
+Johnny Alf|Céu e|Mar|m||天与海
+Johnny Alf|O Que É|Amar|v||什么是爱
+Alaíde Costa|Onde Está|Você|x|1964|你在哪里
+Carmen Costa|Cachaça Não É|Água|f|1953|甘蔗酒不是水
+Carmen Costa|Está Chegando a|Hora|f|1942|时候快到了
+Blecaute|Maria|Candelária|p|1952|玛丽亚·坎德拉里亚
+Blecaute|General da|Banda|f|1949|乐队的将军
+Blecaute|Pedreiro|Waldemar|p|1949|泥瓦匠瓦尔德马
+Jamelão|Exaltação à|Mangueira|p|1956|Mangueira颂
+Jamelão|Folha|Morta|a|1956|枯叶
+Jamelão|Matriz ou|Filial|f|1964|正室还是外室
+Jamelão|Fechei a|Porta|f|1960|我关上了门
+Jackson do Pandeiro|Chiclete com|Banana|f|1959|口香糖配香蕉
+Jackson do Pandeiro|O Canto da|Ema|f|1956|美洲鸵的歌
+Jackson do Pandeiro|Forró em|Limoeiro|p|1953|利莫埃罗的福罗舞会
+Jackson do Pandeiro|Cantiga do|Sapo|m|1959|青蛙之歌
+Jackson do Pandeiro|Um a|Um|m|1954|一比一
+Jackson do Pandeiro|Como Tem Zé na|Paraíba|p||帕拉伊巴的"泽"可真多
+Jackson do Pandeiro|Xote de|Copacabana|p||科帕卡巴纳的肖特舞
+Os Originais do Samba|Tragédia no Fundo do|Mar|m|1974|海底悲剧
+Os Originais do Samba|Do Lado Direito da Rua|Direita|a|1972|直街的右侧
+Os Originais do Samba|Esperanças|Perdidas|a|1972|失去的希望
+Os Originais do Samba|A Dona do Primeiro|Andar|m|1975|二楼的太太
+Os Originais do Samba|Falador Passa|Mal|a|1973|多嘴的人没好果子吃
+Bezerra da Silva|Malandro É Malandro e Mané É|Mané|p||混混是混混，傻瓜是傻瓜
+Bezerra da Silva|Sequestraram Minha|Sogra|f||他们绑架了我岳母
+Bezerra da Silva|Defunto|Caguete|a||告密的死人
+Bezerra da Silva|Overdose de|Cocada|f||椰子糖过量
+Bezerra da Silva|Bicho|Feroz|a|1985|凶猛的野兽
+Bezerra da Silva|Vítimas da|Sociedade|f|1985|社会的受害者
+Bezerra da Silva|Meu Bom|Juiz|m||我的好法官
+Bezerra da Silva|Malandro Não|Vacila|v||混混不犯迷糊
+Bezerra da Silva|Pega|Eu|x||抓我吧
+Bezerra da Silva|Quando o Morcego Doar|Sangue|m||等蝙蝠献血的那天
+Dudu Nobre|A Grande|Família|f|2001|大家庭
+Dudu Nobre|Posso Até Me|Apaixonar|v||我甚至可能会爱上
+Dudu Nobre|Vou Botar Teu Nome na|Macumba|f||我要把你的名字放进法事里
+Riachão|Cada Macaco no Seu|Galho|m|1972|每只猴子待在自己的树枝上
+Riachão|Vá Morar com o|Diabo|p||去跟魔鬼住吧
+Batatinha|Toalha da|Saudade|f|1976|思念的毛巾
+Ederaldo Gentil|O Ouro e a|Madeira|f|1975|金子与木头
+Gerônimo|É d'|Oxum|p|1985|属于奥顺女神
+Gerônimo|Eu Sou|Negão|a|1987|我是黑大个
+Os Tincoãs|Deixa a Gira|Girar|v|1973|让仪式的圈子转起来
+Os Tincoãs|Cordeiro de|Nanã|p|1977|娜娜女神的羔羊
+Emílio Santiago|Verdade|Chinesa|a|1990|中国式的真理
+Emílio Santiago|Tudo Que Se|Quer|v|1988|想要的一切
+Emílio Santiago|Pelo Amor de|Deus|p|1982|看在上帝份上
+Emílio Santiago|Coisas da|Paixão|f||激情里的事
+Agepê|Deixa Eu Te|Amar|v|1984|让我爱你
+Agepê|Moro Onde Não Mora|Ninguém|x|1975|我住在没人住的地方
+Agepê|Menina dos Cabelos|Longos|a||长发姑娘
+Evaldo Braga|Sorria,|Sorria|v|1972|微笑吧，微笑吧
+Evaldo Braga|Eu Não Sou|Lixo|m||我不是垃圾
+Evaldo Braga|A Cruz Que|Carrego|v|1971|我背负的十字架
+Tony Tornado|Podes Crer,|Amizade|f||相信我，朋友
+Tony Tornado|Sou|Negro|a|1970|我是黑人
+Gerson King Combo|Mandamentos|Black|a|1977|黑人戒律
+Carlos Dafé|Pra Que Vou Recordar o Que|Chorei|v|1977|何必回忆我哭过的事
+Banda Black Rio|Maria|Fumaça|p|1977|冒烟的玛丽亚（蒸汽火车）
+Di Melo|A Vida em Seus Métodos Diz|Calma|f|1975|生活用它的方式说：冷静
+Lady Zu|A Noite Vai|Chegar|v|1977|夜晚将要来临
+Hyldon|As Dores do|Mundo|m|1975|世间的痛
+Hyldon|Na Sombra de uma|Árvore|f|1975|在一棵树的树荫下
+Itamar Assumpção|Nego|Dito|p|1980|内戈·迪托
+Itamar Assumpção|Fico|Louco|a||我要疯了
+Itamar Assumpção|Prezadíssimos|Ouvintes|pl||尊敬的听众们
+Itamar Assumpção|Dor|Elegante|a|1998|优雅的痛
+Itamar Assumpção|Vida de|Artista|m||艺术家的生活
+Chico César|Mama|África|p|1995|非洲妈妈
+Chico César|Pensar em|Você|x|2000|想着你
+Chico César|Estado de|Poesia|f|2015|诗的状态
+Chico César|Deus Me|Proteja|v|2008|愿上帝保佑我
+Chico César|Pedra de|Responsa|f|1996|靠谱的家伙
+Chico César|Respeitem Meus Cabelos,|Brancos|pl|2002|尊重我的头发，白人们
+Chico César|Mulher Eu|Sei|v|1995|女人，我懂
+Chico César|Onde Estará o Meu|Amor|m||我的爱人会在哪里
+Ed Motta|Vamos|Dançar|v|1988|我们跳舞吧
+Ed Motta|Baixo|Astral|a|1988|低落的心情
+Ed Motta|Daqui pro|Méier|p|1997|从这儿到梅耶尔
+Ed Motta|Tem Espaço na|Van|f|2000|面包车上还有位子
+Ed Motta|Falso Milagre do|Amor|m|1997|爱的假奇迹
+Paula Lima|Meu|Guarda-Chuva|m|2001|我的雨伞
+Luciana Mello|Simples|Desejo|m|2000|简单的愿望
+Luciana Mello|Assim Que Se|Faz|v|2000|就是这么做的
+Negra Li|Você Vai Estar na|Minha|f|2006|你会站在我这边
+Negra Li|Exército do|Rap|m|2004|说唱军团
+Sabotage|Rap É|Compromisso|m|2000|说唱就是承诺
+Sabotage|Um Bom|Lugar|m|2000|一个好地方
+Sabotage|Respeito É pra Quem|Tem|v|2000|尊重属于拥有它的人
+Sabotage|País da|Fome|f||饥饿之国
+MV Bill|Soldado do|Morro|m|1999|山丘的士兵
+MV Bill|Traficando|Informação|f|1999|贩运信息
+MV Bill|Só Deus Pode Me|Julgar|v|2002|只有上帝能审判我
+MV Bill|Estilo|Vagabundo|a|2006|流浪汉风格
+MV Bill|O Bonde Não|Para|v|2010|队伍不会停
+MV Bill|Causa e|Efeito|m|2010|因与果
+Rappin' Hood|Sou|Negrão|a|2001|我是大黑个儿
+Thaíde & DJ Hum|Sr. Tempo|Bom|a|1996|美好时光先生
+Thaíde & DJ Hum|Corpo|Fechado|a|1988|刀枪不入之身
+Xis|Us Mano e as|Mina|pl|1999|兄弟们和姑娘们
+509-E · Dexter|Oitavo|Anjo|m|2000|第八个天使
+509-E · Dexter|Saudades|Mil|a|2000|千般思念
+Rael|Ser|Feliz|a||做个幸福的人
+Rael|Coisas do Meu|Imaginário|m||我想象中的事
+Rael|Flor de|Aruanda|p||阿鲁安达之花
+Rincon Sapiência|Crime|Bárbaro|a|2017|野蛮的罪行
+Rincon Sapiência|Galanga|Livre|a|2017|自由的加兰加
+Rincon Sapiência|A Coisa Tá|Preta|a|2017|事情"黑"了（反转贬义的双关）
+Djonga|Olho de|Tigre|m|2017|虎眼
+Djonga|Junho de|94|x|2018|1994年6月
+Djonga|O Menino Que Queria Ser|Deus|p|2018|想成为神的男孩
+Djonga|Histórias da Minha|Área|f|2020|我地盘上的故事
+Djonga|Hoje|Não|a|2020|今天不行
+Djonga|Procuro|Alguém|x|2020|我在找一个人
+Djonga|O Dono do|Lugar|m|2022|这地方的主人
+Baco Exu do Blues|Te Amo|Disgraça|f|2017|我爱你，冤家
+Baco Exu do Blues|Me Desculpa|Jay-Z|p|2018|对不起，Jay-Z
+Baco Exu do Blues|Girassóis de Van|Gogh|p|2018|梵高的向日葵
+Baco Exu do Blues|Minotauro de|Borges|p|2018|博尔赫斯的弥诺陶洛斯
+Baco Exu do Blues|Queima Minha|Pele|f|2018|灼烧我的皮肤
+Baco Exu do Blues|Kanye West da|Bahia|p|2018|巴伊亚的Kanye West
+Baco Exu do Blues|Preto e|Prata|f|2018|黑与银
+Baco Exu do Blues|20|Ligações|pl|2022|二十通电话
+Baco Exu do Blues|Quantas Vezes Você Já Foi|Amado?|a|2022|你被爱过多少次？
+Baco Exu do Blues|Não Tem Bacanal na|Quarentena|f|2020|隔离期间没有狂欢
+Baco Exu do Blues|Mulheres|Grandes|a|2022|高大的女人
+BK'|Castelos &|Ruínas|pl|2016|城堡与废墟
+BK'|O Líder em|Movimento|m|2020|行动中的领袖
+BK'|Amores, Vícios e|Obsessões|pl|2016|爱、瘾与执念
+Karol Conká|É o|Poder|m|2015|这就是力量
+Karol Conká|Bate a|Poeira|f||拍掉灰尘
+Karol Conká|Mal|Nenhum|a||没什么坏处
+Luedji Luna|Banho de|Folhas|pl|2017|树叶浴
+Luedji Luna|Um Corpo no|Mundo|m|2017|世上的一具身体
+Xênia França|Pra Que Me|Chamas?|v|2017|你为何唤我？
+Xênia França|Em Nome da|Estrela|f|2022|以星辰之名
+Bia Ferreira|Cota Não É|Esmola|f|2018|配额不是施舍
+Mart'nália|Pé do Meu|Samba|m|2002|我桑巴的根脚
+Mart'nália|Namora|Comigo|x|2012|和我交往吧
+Preta Gil|Sinais de|Fogo|m|2003|烽火信号
+Jota.pê|Ouro|Marrom|a|2024|棕色的金
+Jota.pê|Se o Meu Peito Fosse o|Mundo|m|2024|如果我的胸膛是世界
+Olodum|Protesto do|Olodum|p|1988|Olodum的抗议
+Olodum|Madagascar|Olodum|p|1987|马达加斯加·Olodum
+Olodum|Avisa|Lá|a||去通知那边
+Olodum|Alegria|Geral|a|1993|全民欢乐
+Olodum|Deusa do|Amor|m||爱之女神
+Olodum|Vem, Meu|Amor|m||来吧，我的爱
+Olodum|Canto ao|Pescador|m||献给渔夫的歌
+Ilê Aiyê|Que Bloco É|Esse?|a||这是什么方阵？
+Ilê Aiyê|Depois Que o Ilê|Passar|v||Ilê走过之后
+Ilê Aiyê|Deusa do|Ébano|m||乌木女神
+Ilê Aiyê|O Mais Belo dos|Belos|pl||美中最美
+Ilê Aiyê|Negrume da|Noite|f||夜的漆黑
+Ilê Aiyê|Charme da|Liberdade|f||自由的魅力
+Ara Ketu|Mal|Acostumado|a|1998|被惯坏了
+Edson Gomes|Sistema do|Vampiro|m||吸血鬼的体制
+Edson Gomes|Fala Só de|Amor|m||只谈爱
+Edson Gomes|Campo de|Batalha|f||战场
+Edson Gomes|Resgate|Fatal|a|1995|致命的营救
+Cidade Negra|Onde Você|Mora?|v|1994|你住在哪儿？
+Cidade Negra|A Sombra da|Maldade|f|1994|邪恶的阴影
+Cidade Negra|Falar a|Verdade|f|1991|说真话
+Cidade Negra|Querem Meu|Sangue|m|1994|他们要我的血
+Cidade Negra|Soldado da|Paz|f||和平的士兵
+Cidade Negra|Realidade|Virtual|a|1998|虚拟现实
+O Rappa · Falcão|Minha|Alma|f|1999|我的灵魂
+O Rappa · Falcão|Pescador de|Ilusões|pl|1996|幻象的渔夫
+O Rappa · Falcão|O Que Sobrou do|Céu|m|1999|天空所剩的
+O Rappa · Falcão|Rodo|Cotidiano|a|2003|日常的拖把（挤电车的日子）
+O Rappa · Falcão|Mar de|Gente|f|2003|人海
+O Rappa · Falcão|Monstro|Invisível|a|2008|看不见的怪物
+O Rappa · Falcão|Tribunal de|Rua|f|1999|街头法庭
+O Rappa · Falcão|Todo Camburão Tem um Pouco de Navio|Negreiro|a|1994|每辆警车都有点奴隶船的影子
+O Rappa · Falcão|Instinto|Coletivo|a|2001|集体本能
+Claudinho & Buchecha|Quero Te|Encontrar|v|1997|我想遇见你
+Claudinho & Buchecha|Nosso|Sonho|m|1996|我们的梦
+Claudinho & Buchecha|Fico Assim sem|Você|x|2002|没有你我就这样
+Claudinho & Buchecha|Coisa de|Cinema|m||像电影一样
+Claudinho & Buchecha|Rap do|Salgueiro|p|1995|萨尔盖罗说唱
+Claudinho & Buchecha|Carrossel de|Emoções|pl||情感的旋转木马
+Cidinho & Doca|Rap da|Felicidade|f|1995|幸福说唱
+Cidinho & Doca|Rap das|Armas|pl||武器说唱
+MC Marcinho|Rap do|Solitário|m||孤独者的说唱
+MC Marcinho|Garota Nota|100|x|1998|满分女孩
+MC Bob Rum|Rap do|Silva|p|1995|席尔瓦说唱
+É o Tchan|Segura o|Tchan|m|1995|稳住那个劲儿
+É o Tchan|Pau Que Nasce|Torto|a|1995|天生长歪的树
+Léo Santana|Zona de|Perigo|m|2022|危险地带
+Léo Santana|Posturado e|Calmo|a||稳重又冷静
+Harmonia do Samba|Vem|Neném|x|1999|来吧，宝贝
+Fat Family|Jeito|Sexy|a|1998|性感的样子
+Lia de Itamaracá|Minha|Ciranda|f|2000|我的西兰达圆圈舞
+Lia de Itamaracá|Eu Sou|Lia|p|2000|我是莉亚
+Grupo Raça|Ela Sambou, Eu|Dancei|v||她跳了桑巴，我完蛋了
+Sensação|Preciso|Desabafar|v||我需要倾诉
+Reinaldo|Retrato Cantado de um|Amor|m|1986|一段爱的歌唱画像
+Turma do Pagode|Camisa|10|x|2010|10号球衣`;
+const POOL={};const NEW=MORE.split("\n").map(l=>{const f=l.split("|");(POOL[f[3]]??=[]).push(f[2]);return f});
+NEW.forEach(f=>DB.push([f[0],f[1]+"…",f[2],f[3],f[4],"「"+f[5]+"」",""]));
+const RAPS=`# Ônibus da Madrugada|夜班公交
+Quatro da manhã, o despertador gritou
+O sono ainda pesa, mas meu corpo levantou
+Visto o uniforme, passo o café ligeiro
+Na rua ainda escura eu sou sempre o primeiro
+O ponto está vazio, só eu e a neblina
+O farol do ônibus aparece na esquina
+O motorista acena, já sabe o meu nome
+Trago pão na marmita pra enganar a fome
+Na janela embaçada desenho um coração
+Cada rosto cansado carrega uma missão
+A cidade acorda devagar, sem pressa
+E eu sigo sonhando, cumprindo a promessa
+Prometi pra minha mãe que ia vencer
+Cada viagem longa me ensina a crescer
+O cobrador boceja e conta o trocado
+Tem gente que dorme em pé, encostado
+Desço no centro com o sol nascendo
+Mais um dia de luta, eu sigo aprendendo
+Quando a noite cair eu pego a estrada
+O mesmo ônibus velho, a mesma jornada
+E a esperança comigo, sempre acordada
+# Feijão da Vó|奶奶的豆子饭
+Panela de pressão chiando na cozinha
+O cheiro do feijão acorda a casa inteirinha
+Minha vó de avental mexe com a colher
+Diz que o segredo é tempo e muito bem-querer
+Folha de louro, alho bem dourado
+Um fio de azeite e o caldo encorpado
+A mesa é pequena mas cabe todo mundo
+Quem chega tem um prato e um abraço profundo
+Ela conta histórias do tempo da roça
+Da chuva no milho, da velha carroça
+Eu escuto calado, guardando na memória
+Cada grão no prato também tem uma história
+O arroz soltinho, a farinha do lado
+Domingo sem feijão é domingo errado
+Meu primo repete, meu tio pede mais
+A vó só sorri, feliz e em paz
+Quando eu for famoso e rodar o país
+Vou lembrar dessa mesa que me fez feliz
+Nenhum restaurante tem esse sabor
+Porque o tempero dela é feito de amor
+E o prato da vó eu defendo com fervor
+# Pelada no Campinho|野球场
+A bola é de meia, a trave é de chinelo
+O campo é de terra, mas pra nós é belo
+Dois times formados no par ou ímpar
+Quem perde sai fora, não adianta chorar
+Descalço eu corro levantando poeira
+Driblo o meu vizinho perto da goiabeira
+O sol vai descendo, ninguém quer parar
+A mãe grita da porta: é hora de jantar
+Só mais um golzinho, a gente implora
+Quem fizer o próximo vai embora agora
+O goleiro é baixinho mas pula que nem gato
+Defende com a cara, com a mão e o sapato
+Aqui não tem juiz, a regra é o respeito
+Falta é falta, mano, e gol é gol feito
+Eu sonho com estádio, torcida a cantar
+Mas foi nesse campinho que aprendi a jogar
+A camisa é rasgada, o joelho ralado
+Cada marca na perna é um troféu guardado
+Amanhã tem revanche, já está combinado
+O time perdedor paga o suco gelado
+E o campinho de terra segue sendo sagrado
+# O Boleto|账单
+Todo dia cinco ele chega sem falhar
+O boleto é o único que lembra de me procurar
+Luz, água, internet, cartão e aluguel
+Meu salário evapora que nem gota no céu
+O banco me liga oferecendo mais limite
+É dar pudim pra quem faz dieta, acredite
+Abro o aplicativo com um olho fechado
+O saldo me encara e eu fico envergonhado
+Parcelei a geladeira em vinte e quatro vezes
+Ela vai ser minha de verdade daqui a uns meses
+O gerente sorri e me chama de parceiro
+Parceiro de quem, se ele fica com o dinheiro?
+Juro que este mês eu faço uma planilha
+Mas a promoção de tênis me pega na armadilha
+Dizem que dinheiro não traz felicidade
+Então manda pra mim a sua infelicidade
+Fiz as contas todas num papel de pão
+Sobrou um real e uma bala na mão
+Mês que vem ele volta, pontual e discreto
+Meu relacionamento mais estável é com o boleto
+Nunca me abandona, esse amor é completo
+# Cabelo Crespo|卷发
+Acordo, me olho no espelho e sorrio
+Meu cabelo crespo é coroa, é meu brio
+Já tentaram dizer que ele era ruim
+Hoje eu sei que é lindo, ele é parte de mim
+Pente garfo na mão, levanto a raiz
+Cada cacho que sobe me deixa feliz
+Minha tia faz trança sentada na calçada
+Os dedos dela dançam, a tarde é demorada
+Trança é mapa antigo, caminho e segredo
+Herança de um povo que venceu o medo
+Na escola me olhavam com cara de espanto
+Agora me perguntam como eu cuido tanto
+Óleo de coco, creme e paciência
+Cuidar de si mesmo também é resistência
+Solto ou preso, black ou trançado
+Meu cabelo é livre, não é mais julgado
+A menina pequena me vê e se inspira
+Solta o próprio cabelo, o mundo admira
+Quem tem raiz forte não teme ventania
+Minha coroa brilha de noite e de dia
+E ensino pras crianças essa mesma alegria
+# Feira de Domingo|周日集市
+Domingo bem cedo a feira já grita
+Olha a banana, freguesa bonita
+O moço do pastel frita sem parar
+Caldo de cana gelado pra acompanhar
+Tomate vermelho, alface orvalhada
+Coentro bem verde, pimenta malvada
+Seu João da barraca me dá uma prova
+Laranja docinha, colhida e nova
+Minha mãe pechincha com jeito e sorriso
+Leva três por dez, é tudo o que eu preciso
+O peixe no gelo ainda cheira a mar
+A dona do tempero ensina a temperar
+Carrego a sacola pesada no braço
+No meio da multidão eu abro espaço
+Tem música tocando num rádio antigo
+Encontro na esquina um velho amigo
+Meio-dia chega, o preço vai caindo
+O que sobrou na banca o povo vai dividindo
+A feira desmonta, a rua esvazia
+Fica o cheiro de fruta e de alegria
+Domingo que vem tem a mesma folia
+# Mãe Guerreira|战士妈妈
+Ela acorda antes do sol aparecer
+Três filhos pra criar, um mundo pra vencer
+Trabalha o dia inteiro, estuda à noitinha
+Volta bem cansada, mas canta na cozinha
+Nunca vi minha mãe reclamar do cansaço
+Todo medo que eu tinha sumia no abraço
+Ela costura a roupa, remenda o sapato
+Faz sobrar comida no fundo do prato
+Me ensinou a ler antes da escola
+Com jornal velho e um lápis na sacola
+Dizia: meu filho, o estudo é seu escudo
+Quem tem conhecimento pode quase tudo
+No dia da formatura ela chorou na frente
+O diploma era dela, era de toda a gente
+Hoje eu subo no palco e procuro o seu rosto
+Ver a mãe sorrindo é o meu maior gosto
+Se eu tenho coragem, de quem eu herdei?
+Da rainha da casa que nunca teve rei
+Cada verso que eu faço é um muito obrigado
+Pelo colo e a bronca, por ter me criado
+E o nome dela eu levo no peito tatuado
+# Livro na Mochila|书包里的书
+Na mochila surrada eu carrego um tesouro
+Um livro emprestado que vale mais que ouro
+A biblioteca do bairro é pequena e quente
+Mas cada prateleira abre a minha mente
+Li sobre reis da África, impérios gigantes
+Histórias que a escola não contava antes
+Descobri poetas com a minha cor
+Que escreveram a dor e também o amor
+No ônibus lotado eu leio em pé
+Cada página virada aumenta a minha fé
+A moça da biblioteca já guarda pra mim
+Os livros mais novos, as histórias sem fim
+Meu amigo ria: pra que tanto ler?
+Hoje ele pede dicas, também quer aprender
+Palavra é ferramenta, palavra é poder
+Quem domina a palavra aprende a se defender
+Um dia eu escrevo o meu próprio livro
+Contando do meu bairro e de como eu vivo
+E deixo na estante pra outro menino
+Que carrega na mochila o mesmo destino
+De mudar o mundo lendo, esse é o nosso hino
+# Tambor do Meu Avô|爷爷的鼓
+Meu avô guardava um tambor no quarto
+De couro esticado e madeira de mato
+Dizia que o tambor fala com quem escuta
+Conta do passado, da festa e da luta
+Com a mão calejada ele puxava o som
+O chão respondia, grave e bom
+A vizinhança vinha, formava a roda
+Criança, velho, moça, ninguém se incomoda
+Aprendi o compasso batendo na lata
+Depois no balde, até em tampa de prata
+Ele ria e falava: o ritmo é teu
+Esse dom, meu neto, foi Deus que te deu
+Quando ele partiu, o tambor ficou mudo
+Um mês sem tocar, eu sentia tudo
+Até que uma noite eu criei coragem
+Toquei pra ele como uma homenagem
+O som encheu a casa, minha vó chorou
+Disse: é ele de novo, o tambor voltou
+Hoje a minha batida tem o mesmo chão
+O rap que eu faço nasceu daquela mão
+E o tambor do avô bate no meu coração
+# Reunião Que Era Recado|本可以发条消息的会
+Nove da manhã, reunião marcada
+Pra decidir quando vai ser a próxima chamada
+O chefe abre o slide com gráfico colorido
+Ninguém entende nada, mas aplaude comovido
+Alguém diz sinergia, outro diz alinhar
+Eu digo bom dia e volto a cochilar
+Tem sempre um colega que pergunta demais
+Bem na hora do almoço ele não fica em paz
+A câmera desligada, o pijama embaixo
+Em cima eu sou sério, na cintura eu relaxo
+O microfone aberto entrega o meu cachorro
+Ele late uma opinião e eu quase peço socorro
+Duas horas depois chegamos à conclusão
+Que precisamos de outra pra tomar a decisão
+Tudo isso cabia num recado no mural
+Mas sem reunião o chefe passa mal
+Anoto na agenda com cara de importante
+Desenhei um gatinho e um elefante
+Sexta tem mais uma pra rever o que foi dito
+Trabalhar que é bom fica pro infinito
+E a ata da reunião ninguém leu, acredito
+# Primeiro Salário|第一份工资
+Recebi o envelope com a mão tremendo
+Meu primeiro salário, mal estou crendo
+Contei cada nota duas, três vezes
+Fruto do suor de longos meses
+Primeira parada: a conta de luz
+Depois o mercado, é o que me conduz
+Comprei arroz, feijão, um frango inteiro
+E um bolo confeitado lá do padeiro
+Pra minha mãe eu trouxe um vestido florido
+Ela disse: meu filho, não devia ter trazido
+Mas vestiu na hora e rodou na sala
+Tem alegria que nem cabe na fala
+Pro meu irmão caçula, um caderno novo
+Pro meu pai, um rádio pra ouvir o povo
+Sobrou um pouquinho, guardei na lata
+Quem junta de grão em grão um dia arremata
+Não é sobre o valor, é sobre o caminho
+Ninguém chega longe andando sozinho
+Mês que vem tem mais, eu sigo na lida
+Cada moeda honesta melhora a vida
+E a primeira conquista jamais é esquecida
+# Roda de Capoeira|卡波耶拉圈
+O berimbau chamou, a roda se formou
+O mestre de branco logo me saudou
+Palma na cadência, o coro responde
+A ginga não mente e nada esconde
+Entro devagar, cumprimento o parceiro
+Aqui o respeito vem sempre primeiro
+Meia-lua no ar, esquiva rasteira
+O corpo conversa de outra maneira
+Não é briga, é jogo, é dança, é memória
+Cada movimento carrega uma história
+Meus ancestrais treinavam disfarçando em festa
+A luta escondida que hoje se manifesta
+O atabaque acelera, o suor aparece
+Quem aprende a cair depressa cresce
+O mestre ensina: caiu, levanta
+Na roda e na vida, quem persiste canta
+A criança pequena já sabe gingar
+O velho de bengala vem só pra olhar
+Quando a roda termina, um abraço apertado
+Ninguém sai vencido, ninguém derrotado
+E o som do berimbau fica em mim guardado
+# Carnaval na Rua|街头狂欢节
+Fevereiro chegou, a rua se enfeita
+Fita colorida, a fantasia está feita
+O bloco concentra na praça da igreja
+Tem confete e serpentina, que o céu nos proteja
+O surdo marca o passo, o tamborim responde
+A alegria aparece não sei de onde
+Minha vó de baiana, meu pai de pirata
+Minha irmã de rainha com coroa de lata
+Eu vou de mim mesmo, com glitter no rosto
+Sambando no asfalto do jeito que eu gosto
+O sol castiga, mas ninguém desanima
+Tem mangueira de água vindo lá de cima
+O vendedor ambulante grita o seu refrão
+Água, pipoca, espetinho na mão
+Por quatro dias some toda tristeza
+Pobre vira rei, a rua vira realeza
+Quem não sabe sambar aprende na hora
+É só soltar o corpo e deixar ir embora
+Quarta-feira chega e a rua silencia
+Fica o brilho no chão e a melancolia
+Mas a gente já sonha com a próxima folia
+# Influencer da Laje|天台网红
+Acordo e já gravo o meu bom dia, família
+Com filtro de praia na laje da tia Emília
+Meu café é pão com ovo, mas eu falo brunch
+A fome é a mesma, só muda o lanche
+Tenho doze seguidores, dez são meus parentes
+Os outros dois são robôs muito inteligentes
+Recebi um produto pra fazer propaganda
+Era um sabão em pó da vendinha da Amanda
+Faço dancinha nova que aprendi ontem
+Meu joelho reclama, mas os likes me respondem
+O Wi-Fi é do vizinho, o tripé é uma vassoura
+O cenário é um lençol preso com tesoura
+Minha mãe entra no quadro pedindo o lixo pra fora
+Corto o vídeo e digo: bastidores, até agora
+Sonho com o dia de ter um milhão
+Por enquanto o meu público cabe num colchão
+O algoritmo me ignora feito ex-namorada
+Eu posto, ele some, não entrega nada
+Mas se um dia eu bombar, não mudo o meu jeito
+Continuo na laje, com o mesmo defeito
+Famoso ou anônimo, o boleto eu respeito
+# Fila do Banco|银行排队
+Peguei a senha número trezentos e dois
+O painel está no doze, eu volto depois
+Tem cinco guichês e um só funcionando
+Os outros quatro estão só enfeitando
+A senhora da frente conta moeda por moeda
+Enquanto a minha paciência despenca e leva queda
+O segurança me olha como se eu fosse assaltar
+Mal sabe ele que eu vim foi pra pagar
+A porta giratória apitou pro meu cinto
+Fiquei segurando a calça, é verdade, eu não minto
+O sistema caiu, avisa a atendente
+Caiu faz dez anos e não levanta, minha gente
+O caixa eletrônico engoliu meu cartão
+Deve estar com fome igual à população
+O aplicativo pede selfie, senha e digital
+Só falta pedir exame de sangue e mapa astral
+Depois de três horas chega enfim a minha vez
+O banco fecha às quatro, são quatro e três
+Volto amanhã com cadeira e marmita
+Fila de banco no Brasil é coisa infinita
+E a senha que eu guardo já virou relíquia bendita
+# Microfone Aberto|开放麦
+Sexta à noite tem sarau na praça
+Microfone aberto, entrada de graça
+Minha mão está suada, o papel amassado
+É a primeira vez que eu subo no tablado
+A fila é comprida, tem poeta e cantor
+Uma senhora recita versos de amor
+Chamam o meu nome, o coração dispara
+Respiro bem fundo e mostro a minha cara
+Começo baixinho, a voz quase some
+Mas a rima me puxa e eu digo o meu nome
+Falo da minha rua, da minha escola
+Do sonho que cabe dentro da sacola
+A plateia responde, alguém grita: é isso!
+A palavra na boca vira compromisso
+O beat é na palma, o grave é no peito
+Erro uma linha e sigo do meu jeito
+Quando eu termino, o aplauso é quente
+Um menino me abraça e sorri contente
+Desço do palco com a alma lavada
+Descobri que a minha voz não é calada
+E semana que vem eu volto com outra rimada
+# Bicicleta Azul|蓝色自行车
+Ganhei uma bicicleta de segunda mão
+Azul desbotada, com um arranhão
+O freio rangia, o banco era torto
+Mas pra mim era nave, cavalo e conforto
+Meu pai ajustou a corrente e o guidão
+Encheu os pneus com a bomba de mão
+Na primeira descida o vento no rosto
+Liberdade tem cheiro, tem cor e tem gosto
+Caí na curva, ralei o cotovelo
+Levantei rindo, sacudi o cabelo
+Com ela eu vou pra escola e pro mercado
+Entrego marmita, ganho um trocado
+Conheço cada beco, cada ladeira
+Cada cachorro bravo, cada mangueira
+Pedalo na chuva, pedalo no sol
+Na cesta da frente levo um girassol
+Meu amigo sem bike sobe na garupa
+Dois sonhos numa roda, ninguém se preocupa
+Um dia eu compro outra, novinha e brilhante
+Mas a azul eu guardo, foi a mais importante
+Ela me ensinou a seguir adiante
+# Coach de Sucesso|成功学教练
+Ele acorda às quatro pra vencer na vida
+Eu acordo às quatro pra ver se tem comida
+Diz que pobreza é só mentalidade
+Então pensei bem forte e não pagou a faculdade
+Vende um curso caro de como ficar rico
+O segredo é vender curso, entendi, eu não complico
+Sai da zona de conforto, ele grita animado
+Nunca entrei nessa zona, meu sofá é emprestado
+Banho gelado às cinco, gratidão às seis
+Meu chuveiro queimou, já sou coach faz um mês
+Mandou visualizar um carro importado
+Visualizei tão bem que fui multado
+Fala em liberdade, tempo e abundância
+De dentro de um carro alugado pra dar importância
+A palestra é de graça, o milagre é parcelado
+Em doze vezes sem juros o sonho é realizado
+Perguntei: e se o plano não der certo, patrão?
+Ele disse: aí faltou a sua dedicação
+No fim quem ficou rico foi quem vendeu a ideia
+E eu sigo no ônibus, com a carteira cheia de teia
+Mas positivo eu sou, até na fila da plateia
+# Vizinha Fofoqueira|爱八卦的邻居
+Dona Zefa na janela desde as seis
+Sabe de todo mundo, já contou pra vocês
+Quem chegou de madrugada, quem trocou de emprego
+Quem brigou com o marido, quem perdeu o sossego
+Ela rega a planta de olho na rua
+Nada lhe escapa, nem a fase da lua
+Se o carteiro demora, ela já tem a razão
+Se a moça passa arrumada, vira investigação
+Mas quando eu fiquei doente, quem bateu na porta?
+Dona Zefa com sopa e um pedaço de torta
+Quando faltou gás na casa do Tião
+Foi ela que emprestou o seu botijão
+A língua é comprida, o coração é maior
+Conhece cada criança, sabe o nome de cor
+Avisa se tem estranho rondando o portão
+É câmera, é alarme, é rádio e televisão
+O bairro reclama mas não vive sem ela
+Segurança de graça, direto da janela
+No dia em que ela viajou pra ver a irmã
+A rua ficou muda, estranha a manhã
+E todo mundo torceu pra ela voltar amanhã
+# Sonho de Menino|男孩的梦
+Aos sete anos eu queria ser astronauta
+Aos dez, jogador, aos doze tocar flauta
+Hoje eu só peço que o sonho resista
+Que nenhum menino da luta desista
+Meu quarto tinha estrelas coladas no teto
+Eu contava uma a uma, deitado e quieto
+A professora disse: você pode ser tudo
+Aquela frase simples virou meu escudo
+Tem quem diga que sonho não enche barriga
+Mas é ele que acorda e que faz com que eu siga
+Vendi bala no trem pra comprar caderno
+Estudei no frio de um longo inverno
+Cada não que eu ouvi virou combustível
+Aprendi que o difícil não é impossível
+Meu irmão pequeno me olha e imita
+Se eu chego mais longe, ele também acredita
+Não é só por mim que eu subo a ladeira
+É por toda criança da minha rua inteira
+O menino de sete ainda mora aqui dentro
+Quando o medo aparece, é nele que eu me concentro
+E é por ele que eu canto, firme e atento
+# Segunda-Feira|星期一
+O domingo acabou sem pedir licença
+Segunda-feira chega com a sua presença
+O despertador toca, eu peço mais cinco
+A cama me segura, com ela eu brinco
+A marmita de ontem, o café requentado
+O sapato apertado, o trem atrasado
+Na estação lotada todo mundo boceja
+Cada um com um sonho que ainda deseja
+O chefe de cara fechada me espera
+A pilha de tarefa parece uma fera
+Mas tem a dona Rita que traz bolo de milho
+E o porteiro Seu Jorge que me chama de filho
+No almoço a gente ri da própria desgraça
+Conta do fim de semana, e o tempo passa
+Segunda tem má fama, mas também tem valor
+É página em branco pra quem é escritor
+Cada começo é chance de fazer diferente
+De consertar o erro, de seguir em frente
+Quando o relógio marca o fim do expediente
+Eu volto pra casa cansado e contente
+Sobrevivi à segunda, terça é mais clemente
+# Cachorro Caramelo|焦糖色的小土狗
+Apareceu na rua um cachorro caramelo
+Magro, orelha caída, o rabo num novelo
+Ninguém sabe de onde, ninguém sabe o nome
+Só sabe que ele chegou morrendo de fome
+A padaria deu pão, o açougue deu osso
+A criançada toda fez um alvoroço
+Batizaram de Pingo, de Rex e de Fubá
+Ele atende por todos, é só assobiar
+Dorme na calçada da Dona Conceição
+Acorda bem cedo pra seguir o caminhão
+Acompanha as crianças até a escola
+Espera no portão correndo atrás da bola
+Late pro carteiro, mas é só fachada
+Um carinho na cabeça e a pose é quebrada
+Quando chove forte, alguém abre o portão
+Cachorro de todos não dorme no chão
+Ele não tem raça, não tem pedigree
+Mas tem a lealdade que eu nunca vi
+A rua é a casa, o bairro é o dono
+Aqui nenhum amigo fica no abandono
+E o caramelo dorme feliz o seu sono
+# Baile de Sábado|周六舞会
+Sábado à noite a quadra acende a luz
+O grave da caixa é o som que conduz
+Passei a camisa, engraxei o sapato
+Perfume no pescoço, cabelo no trato
+Meus amigos me esperam lá no portão
+Cada um com seu passo, cada um com seu refrão
+O DJ solta um clássico e a pista responde
+Quem dança de verdade nunca se esconde
+Os mais velhos no canto mostram como é
+Passinho ensaiado, elegância no pé
+Uma moça de trança me chama pra dançar
+Eu finjo que sei e deixo ela guiar
+Dois pra lá, dois pra cá, eu piso no pé dela
+Ela ri e diz: calma, a noite é bela
+O suor na testa, o sorriso no rosto
+Dançar com a minha gente é o que eu mais gosto
+Aqui ninguém pergunta quanto você ganha
+A pista é de todos, a alegria é tamanha
+Quando a luz acende já é madrugada
+Volto a pé cantando pela calçada
+E a semana inteira eu espero a próxima balada
+# Professor Antônio|安东尼奥老师
+Professor Antônio chegava de bicicleta
+Paletó surrado, a postura sempre reta
+Dava aula de história com brilho no olhar
+Fazia o passado inteiro ressuscitar
+Falava de quilombos, de reis e rainhas
+De heróis esquecidos nas entrelinhas
+Dizia: o livro mente quando esconde a gente
+Pesquise, pergunte, seja persistente
+Me pegou rabiscando rima no caderno
+Achei que vinha bronca, um sermão eterno
+Ele leu em silêncio e depois sorriu
+Disse: continue, poeta, o Brasil nunca viu
+Me emprestou um livro de poesia afro-brasileira
+Disse que a palavra é a nossa bandeira
+Ficava depois da aula sem ganhar por isso
+Ensinar pra ele era um compromisso
+Quando eu passei na prova, ele foi o primeiro
+A me dar um abraço forte e verdadeiro
+Hoje ele é velhinho, mora na mesma rua
+Eu passo pra contar que a luta continua
+E que a aula que ele deu no meu verso flutua
+# Grupo da Família|家庭群
+Seis da manhã o meu celular já apita
+É a tia Lurdes com bom dia e flor bonita
+Depois vem a corrente que eu tenho que passar
+Se não mandar pra dez, sete anos de azar
+O tio compartilha uma notícia de dois mil e três
+Jura que é de hoje e manda outra vez
+A prima vende bolo, o primo vende perfume
+A avó manda áudio de uma hora, é costume
+Alguém pergunta: quem pegou meu carregador?
+Trinta e duas respostas e nenhum confessor
+Briga de política começa no almoço
+Termina com figurinha e um alvoroço
+Minha mãe não sabe mandar figurinha
+Manda foto do teto e do pé na cozinha
+Tentei sair do grupo de madrugada, escondido
+Me colocaram de volta antes de eu ter dormido
+Tem convite pra churrasco que ninguém confirmou
+No dia aparecem trinta e a carne acabou
+Reclamo todo dia desse grupo barulhento
+Mas se fica em silêncio eu já fico atento
+Família é bagunça e é o meu melhor momento
+# Amor de Metrô|地铁里的爱情
+Te vi na estação numa terça comum
+Fone no ouvido, sem olhar pra nenhum
+O trem chegou cheio, a gente se apertou
+Seu livro caiu e a minha mão pegou
+Você disse obrigada com um sorriso leve
+O meu coração bateu num ritmo breve
+No dia seguinte eu cheguei mais cedo
+Pra pegar o mesmo vagão, confesso o segredo
+Você estava lá, na mesma janela
+Eu fiz que lia o jornal olhando pra ela
+Três estações depois eu criei coragem
+Perguntei do livro, puxei a viagem
+Você riu do meu jeito, falou do autor
+Eu nem conhecia mas fingi ser leitor
+Hoje a gente desce na mesma parada
+Divide o fone e a caminhada
+O metrô que eu odiava virou meu lugar
+Quinze minutos por dia pra te encontrar
+Dizem que amor de trilho não vai adiante
+Mas o nosso segue firme e constante
+E eu agradeço àquele livro cada instante
+# Horta Comunitária|社区菜园
+O terreno baldio era só entulho
+Lixo, mato alto e muito barulho
+A Dona Lourdes teve uma ideia boa
+Chamou os vizinhos, não ficou à toa
+Cada um trouxe enxada, semente e balde
+Trabalhamos juntos, de manhã e de tarde
+Onde tinha garrafa hoje tem alface
+A terra agradece e muda de face
+Plantei tomate, couve e manjericão
+O menino da esquina cuida do feijão
+A regra é simples: quem planta, colhe
+Quem precisa leva, e ninguém se encolhe
+Os mais velhos ensinam o tempo da lua
+Os jovens carregam a água da rua
+Tem banco de madeira debaixo da mangueira
+Pra descansar e ouvir a conversa inteira
+A escola traz a turma pra aprender
+Que comida boa dá trabalho pra nascer
+Do lixo veio a flor, do abandono a fartura
+Um bairro unido tem outra estatura
+E a horta nos mostra que o cuidado cura
+# Barbearia do Zé|泽的理发店
+A barbearia do Zé abre às oito
+Cadeira giratória, café e biscoito
+Na parede tem foto de craque e de cantor
+Um espelho antigo e um ventilador
+O Zé conhece a cabeça de todo o bairro
+Do menino pequeno ao dono do carro
+Navalha afiada, pente e precisão
+O degradê perfeito é a sua missão
+Enquanto ele corta a conversa rola
+Futebol, política, novela e escola
+Tem conselho de graça pra quem quer ouvir
+Tem piada velha pra fazer sorrir
+O moleque chega tímido, sai confiante
+Cabelo na régua, o olhar brilhante
+Dia de formatura, dia de entrevista
+O Zé deixa todo mundo com cara de artista
+Ele diz que corte é mais do que aparência
+É levantar a cabeça com mais consciência
+Trinta anos de tesoura na mesma esquina
+Viu menino virar pai, viu crescer a menina
+E a porta segue aberta, é a sua sina
+# Celular Quebrado|摔坏的手机
+Meu celular caiu de tela no chão
+Rachou de ponta a ponta, que decepção
+A bateria dura menos de uma hora
+O som sai chiando, a câmera chora
+Sem dinheiro pro conserto eu fico assim
+Descobrindo o mundo que existe além de mim
+No ônibus eu olho pela janela
+Descubro uma cidade surpreendente e bela
+Converso com a senhora sentada ao lado
+Ela me conta a vida, fico emocionado
+Em casa, sem tela, eu jogo dominó
+Meu pai ganha todas e não tem dó
+Reli um caderno de rimas antigas
+Lembrei de promessas e de velhas amigas
+Dormi mais cedo, acordei descansado
+O tempo ficou largo, menos apertado
+Não digo que a tela não faz falta
+Mas a vida fora dela também me exalta
+Quando eu juntar o dinheiro eu mando arrumar
+Mas vou lembrar de às vezes desligar
+E de olhar nos olhos de quem vem falar
+# Trânsito das Seis|六点钟的堵车
+Seis da tarde e a cidade vira estacionamento
+Avanço dois metros e comemoro o movimento
+O rádio anuncia: trânsito fluindo bem
+O locutor deve morar dentro de um trem
+O motoqueiro passa raspando o meu espelho
+O ônibus me fecha e o sinal fica vermelho
+Do lado um vendedor oferece de tudo
+Água, pano, carregador e um canudo
+Já li um livro inteiro nesse engarrafamento
+Aprendi violão e fiz um casamento
+A buzina do de trás acha que eu sei voar
+Se eu tivesse asa, amigo, já estava no ar
+O aplicativo manda virar à direita
+Entrei numa feira, a confusão foi perfeita
+Chove meia gota e ninguém mais se mexe
+O carro vira barco e o motorista vira peixe
+Chego em casa às nove pra dormir e voltar
+Amanhã tem reprise, mesmo canal, mesmo lugar
+Dizem que o futuro é carro voador
+Vai ter engarrafamento lá no céu, meu senhor
+E até de nave eu chego atrasado, doutor
+# Irmão Mais Novo|弟弟
+Meu irmão mais novo me segue feito sombra
+Copia o meu jeito e nada o assombra
+Veste a minha camisa que arrasta no chão
+Usa o meu boné e imita a minha canção
+Pergunta de tudo: por que o céu é azul?
+Por que o passarinho voa pro sul?
+Eu invento resposta quando eu não sei
+Ele acredita em tudo, me trata como rei
+Ensinei a amarrar o cadarço direito
+A andar de bicicleta e a estufar o peito
+Quando ele tem medo, corre pra minha cama
+Diz que tem um monstro e que o monstro chama
+Eu acendo a lanterna, a gente procura
+O monstro era a roupa na cadeira escura
+Ele me dá trabalho, quebra o meu fone
+Risca o meu caderno, atende o meu telefone
+Mas quando eu chego triste ele percebe
+Me dá o último biscoito que recebe
+Por ele eu ando reto, escolho o caminho
+Sei que cada passo meu ensina o pequenininho
+E ser exemplo dele é meu maior carinho
+# Luz Que Acabou|停电的夜晚
+Oito da noite e a luz acabou
+A rua ficou escura, a novela parou
+Minha mãe acha a vela no fundo da gaveta
+Meu pai busca o fósforo, tropeça na banqueta
+A chama pequena desenha na parede
+Sombra de coelho, de pássaro e de rede
+Sem televisão a gente se olha
+Minha vó conta um caso, ninguém se amola
+História de assombração do tempo antigo
+O meu irmão se agarra no braço do amigo
+Lá fora os vizinhos trazem as cadeiras
+Alguém pega um violão, começam as brincadeiras
+O céu sem poste mostra tanta estrela
+Fazia muito tempo que eu não podia vê-las
+A gente canta junto uma moda de viola
+A criançada corre e brinca de bola
+Uma hora depois a luz retorna
+A rua comemora, a sala fica morna
+Mas ninguém quer entrar, a noite está boa
+A falta de energia juntou muita pessoa
+E às vezes o escuro é que nos abençoa
+# Promessa de Campanha|竞选承诺
+De quatro em quatro anos ele lembra do meu bairro
+Chega de camisa nova, descendo de um carro
+Aperta a minha mão, beija criança e cachorro
+Promete asfalto, escola, hospital e socorro
+Come pastel na feira fazendo cara boa
+Depois lava a mão escondido, que eu vi, não é à toa
+Diz que é gente como a gente, que veio do povo
+Mas nunca pegou ônibus, isso pra ele é novo
+A ponte prometida já tem até placa
+Só falta a ponte mesmo, que a obra é fraca
+Inaugurou três vezes o mesmo posto de saúde
+Cortou a mesma fita, que Deus nos ajude
+No palanque ele grita que vai mudar o país
+No dia seguinte some, ninguém sabe, ninguém diz
+O santinho dele entope o meu portão
+Sorriso retocado e promessa de montão
+Ganhou a eleição e trocou de telefone
+Agora quem atende é só um gravador sem nome
+Mas eu anoto tudo, tenho boa memória
+Meu voto não é brinde, ele conta a minha história
+Na próxima visita eu cobro com juros e glória
+# Estrela no Morro|山丘上的星
+Lá no alto do morro mora uma menina
+Que canta na janela quando o dia termina
+A voz dela desce pela escadaria
+Para o jogo de bola, cala a gritaria
+Ninguém ensinou, ela aprendeu ouvindo
+O rádio da cozinha e a mãe sorrindo
+Canta enquanto lava, enquanto varre o chão
+Transforma a tarefa em apresentação
+O dono do bar pôs uma caixa de som
+Pra todo mundo ouvir aquele dom
+Um dia um produtor subiu a ladeira
+Ouviu a menina cantando na feira
+Ofereceu contrato, estúdio e viagem
+Ela disse: eu vou, e levo a minha bagagem
+Gravou o primeiro disco com o coral da igreja
+Com os meninos da rua, pra que o mundo veja
+Hoje ela toca no rádio da cidade
+Mas volta todo mês, não perdeu a humildade
+Canta na mesma janela de madeira
+Pra dona Maria, pra rua inteira
+E o morro tem estrela a semana inteira
+# Ancestral|祖先
+Antes de mim veio muita gente forte
+Que atravessou o mar e enfrentou a sorte
+Trouxeram na memória o canto e a semente
+A fé, a culinária e o saber da gente
+Eu não conheço o nome de todos eles
+Mas sinto a presença, eu sou parte deles
+No jeito de andar, na palma da mão
+No gosto pelo ritmo e pela união
+Minha bisavó benzia com arruda
+Sabia qual folha cura e qual ajuda
+Meu bisavô contava história na fogueira
+Ensinava o valor de uma palavra inteira
+Eles plantaram árvore sem ver o fruto
+Hoje eu colho a sombra, e por isso eu luto
+Cada diploma meu é vitória coletiva
+Cada verso que eu canto mantém a chama viva
+Quando eu fico cansado eu lembro do caminho
+Quem tem ancestral nunca anda sozinho
+Eu sou o sonho deles andando na rua
+A história não acaba, ela continua
+E eu passo adiante essa força que é sua
+# Dieta de Segunda|周一开始减肥
+Segunda eu começo, dessa vez é pra valer
+Falei isso em janeiro e torno a prometer
+Comprei alface, chia e um tênis de corrida
+O tênis está na caixa e a alface foi perdida
+A academia cobra todo mês no cartão
+Sou sócio benemérito, nunca pisei no salão
+Baixei aplicativo que conta caloria
+Ele travou de susto no almoço de um dia
+A nutricionista disse: coma de três em três horas
+Entendi três pratos, e ainda comi as amoras
+Salada no almoço, me sinto um vencedor
+De noite a coxinha me chama de amor
+Na festa da firma só tem fritura e bolo
+Resisti dez segundos, que eu também não sou tolo
+Subi na balança com um pé só, devagar
+Ela disse: um de cada vez, por favor, sem empurrar
+Meu amigo corre dez quilômetros por dia
+Eu corro pro portão quando chega a pizzaria
+Mas segunda que vem ninguém me segura, não
+Depois do feriado, do churrasco e do pão
+Dieta é igual promessa de eleição
+# Estudo à Noite|夜校
+Depois de oito horas no serviço pesado
+Eu pego o caderno, mesmo cansado
+A sala é cheia de gente como eu
+Que parou de estudar mas não se perdeu
+Tem pedreiro, diarista, mãe e avó
+Cada um com uma história, ninguém está só
+A professora é jovem e tem paciência
+Explica de novo, com calma e competência
+A matemática me dá dor de cabeça
+Mas eu não desisto, aconteça o que aconteça
+O sono me derruba, eu lavo o rosto
+Tomo um café forte e volto pro meu posto
+Seu Raimundo, de setenta, aprendeu a ler
+Chorou quando escreveu o nome sem tremer
+Aquela cena me deu força dobrada
+Nunca é tarde demais pra nova caminhada
+No ônibus de volta eu reviso a lição
+A cabeça cansada, firme o coração
+Daqui a dois anos tem a formatura
+Vou subir no palco com a cabeça segura
+E provar que o estudo é a melhor aventura
+# Violão Emprestado|借来的吉他
+O violão do vizinho era velho e riscado
+Faltava uma corda, estava desafinado
+Pedi emprestado por uma semana
+Fiquei um mês inteiro, a paixão não engana
+Aprendi três acordes olhando um cantor
+Os dedos doíam, eu seguia com amor
+Tocava no quarto pra não incomodar
+A minha irmã batia na porta pra reclamar
+Com o tempo o barulho virou melodia
+A mesma irmã pedia uma canção por dia
+Compus a primeira música pra minha rua
+Falando do poste, do gato e da lua
+O vizinho ouviu do outro lado do muro
+Bateu palma e disse: você tem futuro
+Em vez de pedir de volta o instrumento
+Me deu de presente, selou o momento
+Troquei a corda, lustrei a madeira
+Batizei de Esperança, minha companheira
+Hoje eu toco em bar, em praça e em sarau
+O mesmo violão, de som natural
+E agradeço ao vizinho em todo final
+# Wi-Fi do Vizinho|邻居家的 Wi-Fi
+A senha do vizinho era o nome do cachorro
+Descobri na terceira, sem pedir socorro
+Assisto série, jogo e baixo o que eu quiser
+Ele paga a conta e eu agradeço com fé
+Quando a internet cai eu fico indignado
+Bato na parede: ô vizinho, paga o atrasado!
+Ele trocou a senha, mas eu sou persistente
+Tentei o aniversário, o time e o nome do parente
+Até a minha TV já conhece o caminho
+Liga e vai direto pro sinal do vizinho
+Um dia ele bateu aqui pedindo açúcar
+Dei o pote inteiro, a culpa me machuca
+Pensei em confessar e dividir o boleto
+Mas ele comprou fibra, ficou ainda mais completo
+Agora o sinal pega até no banheiro
+Faço reunião de trabalho embaixo do chuveiro
+Descobri que ele usa a minha tomada lá de fora
+Carrega a moto elétrica toda noite, toda hora
+No fim ficou empate, ninguém deve a ninguém
+Ele rouba a minha luz, eu a rede que ele tem
+E a boa vizinhança segue firme, amém
+# Amanhã Eu Volto|明天我再来
+O show acabou, a luz vai baixando
+A plateia ainda canta, eu sigo escutando
+Guardo o microfone, enrolo o cabo
+Agradeço à equipe, sozinho eu não acabo
+Cada rosto aqui me deu energia
+Transformou cansaço em pura alegria
+Eu vim de longe, de rua sem asfalto
+Hoje a minha voz chega mais alto
+Mas não esqueço o nome de quem ajudou
+Da mão que me ergueu quando o chão faltou
+A música é ponte, é abraço, é remédio
+Derruba o muro, espanta o tédio
+Se uma rima minha te fez sorrir
+Já valeu a noite, já valeu existir
+Leva esse refrão pra tua semana
+Canta no trabalho, que a tristeza se engana
+Cuida de quem ama, abraça o teu irmão
+Divide o que tem, estende a tua mão
+A cortina fecha mas o som não para
+Amanhã eu volto com a mesma cara
+E a gente se encontra numa noite clara
+# Guerra do Ar-Condicionado|空调之战
+No escritório existe uma guerra fria
+Literalmente fria, dezesseis graus de dia
+A Marta de casaco, cachecol e luva
+O Beto de regata reclamando da chuva
+Um aumenta dois graus quando o outro sai
+O outro volta e baixa, e a paz se vai
+O controle some dentro de uma gaveta
+Aparece na bolsa de quem jura que é careta
+Tem reunião marcada só pra decidir
+Vinte e três ou vinte e dois, ninguém quer desistir
+O chefe diz que tanto faz, que é bobagem
+Mas a sala dele tem a própria aragem
+Fizeram votação, deu empate no final
+O estagiário se absteve, achou tudo normal
+Eu trabalho de manta que nem num acampamento
+Meu café congela antes do primeiro momento
+No verão a conta de luz é um susto
+No inverno ligam o quente, que é mais justo
+A empresa quer cortar gasto e energia
+Podia começar por essa teimosia
+Mas sem essa briga ninguém mais conversaria
+# Fone sem Fio|只剩一只的耳机
+Comprei um fone caro, pequeno e sem fio
+No segundo dia um deles sumiu
+Procurei no sofá, na mochila e na pia
+Achei três moedas e uma nota que eu devia
+Agora escuto música só de um lado
+O baixo no esquerdo, o vocal extraviado
+No ônibus pareço estar de segredo
+Metade da canção me dá até medo
+A caixinha carrega um e fica esperando
+Igual cadeira vazia num jantar a dois, chorando
+Pensei em comprar só o lado perdido
+Custava mais caro que o par inteiro, querido
+Meu avô ri com o rádio de pilha na mão
+Cinquenta anos de uso e nenhuma atualização
+Antigamente o fio vivia embolado
+Mas pelo menos tinha os dois do mesmo lado
+Achei o fone um mês depois, na geladeira
+Entre o queijo e a manteiga, de bobeira
+Coloquei no ouvido, estava bem gelado
+E foi nessa hora que perdi o outro lado
+A tecnologia avança, e eu sigo desfalcado
+# Aplicativo de Entrega|外卖软件
+Pedi um lanche às oito, chegou às dez e meia
+O mapa mostrava a moto dando volta na aldeia
+O entregador é herói, enfrenta chuva e buraco
+Quem falha é o aplicativo, que me trata feito um saco
+A taxa de entrega custa mais que a comida
+Tem taxa de serviço, de embalagem e de vida
+Cupom de dez reais em compra de duzentos
+Agradeço a gentileza desses bons momentos
+Pedi sem cebola, veio cebola em dobro
+Deve ser um brinde, eu aceito e não cobro
+A foto era um banquete de revista
+O que chegou cabia na palma, que artista
+O refrigerante veio quente e a batata fria
+Trocaram as temperaturas, deve ser poesia
+Avaliei com uma estrela e um textão
+Responderam com um robô pedindo compreensão
+Jurei que amanhã eu mesmo cozinhava
+Queimei o arroz enquanto a promessa esfriava
+Voltei pro aplicativo de cabeça baixa
+Ele me deu bom dia e levou o que eu tinha em caixa
+E a fome, que é esperta, nunca relaxa
+# Senha Esquecida|忘记的密码
+O sistema pede senha com dezoito exigências
+Letra, número, símbolo e duas reticências
+Não pode ser a antiga nem o nome do cachorro
+Nem a data de nascimento, eu já peço socorro
+Crio uma tão forte que nem eu decoro
+Anoto num papel e o papel eu ignoro
+Três tentativas e a conta é bloqueada
+Agora só resolve com a firma autenticada
+A pergunta secreta: qual seu primeiro professor?
+Respondi com certeza e o sistema disse: errou, senhor
+Mandaram um código pro e-mail antigo
+Que tem outra senha que não fala mais comigo
+Tenho senha do banco, do gás e da padaria
+Do streaming do primo e da lavanderia
+Meu cérebro guarda letra de música de noventa
+Mas a senha de ontem ele não aguenta
+Tentei usar a digital, o dedo estava molhado
+Tentei o rosto, e de manhã não fui identificado
+No fim eu clico sempre em esqueci a senha
+Essa é a minha senha, e não tem quem me detenha
+E o robô ainda pergunta se eu sou gente, que resenha
+# Academia em Janeiro|一月的健身房
+Janeiro a academia parece liquidação
+Todo mundo de tênis novo e boa intenção
+Tem fila pra esteira, pra água e pro espelho
+O instrutor nem respira, coitado, está vermelho
+Fiz a matrícula anual pra ganhar desconto
+Fui três vezes em janeiro, e aqui acaba o conto
+O aparelho parece máquina de tortura medieval
+Sentei ao contrário e achei tudo normal
+O rapaz do lado levanta um carro com o braço
+Eu levanto a garrafinha e já sinto o cansaço
+Tirei foto no espelho pra postar a evolução
+A evolução, no caso, foi só da iluminação
+A balança da academia mente com simpatia
+A de casa é sincera e estraga o meu dia
+Em fevereiro o salão já está vazio
+Sobrou eu, o eco e um ventilador com frio
+Março chega e eu viro sócio contribuinte
+Pago todo mês e apareço no seguinte
+A academia agradece a minha ausência fiel
+Sou cliente perfeito, só existo no papel
+E em janeiro eu volto, que promessa é meu troféu
+# Fim de Mês|月底
+Dia vinte e cinco o salário já é lenda
+Olho pra carteira e ela pede que eu entenda
+O arroz vira risoto, o ovo vira filé
+Miojo com cebola é jantar de chef, pois é
+Desligo a luz do corredor e do pensamento
+Banho de três minutos, contando o momento
+Vou a pé pro trabalho e digo que é saúde
+O ônibus passa e eu aceno: Deus te ajude
+Os amigos chamam pra pizza na sexta
+Respondo que estou de dieta, e a barriga contesta
+O cartão de crédito me olha com piedade
+Diz: de novo você, com essa cara de saudade?
+Acho uma nota de dez no bolso da calça
+É Natal fora de época, eu danço até valsa
+Faço lista do mercado só com o essencial
+Volto com biscoito, que é item emocional
+No dia trinta eu sou praticamente um monge
+Vivo de luz, de água e de promessa pra longe
+Dia cinco cai o pagamento, a festa é geral
+No dia seis já paguei tudo, e volto ao normal
+E o mês que vem promete ser igual
+# Churrasco do Vizinho|邻居的烧烤
+Sábado o vizinho acende a churrasqueira
+A fumaça entra em casa pela janela inteira
+O cheiro de picanha invade a minha salada
+Eu mastigo alface com a alma humilhada
+O som dele é pagode no volume do estádio
+Meu vidro treme junto, virou até rádio
+Ele grita gol num jogo que é reprise
+Os amigos dele gritam, pedem bis e mais bis
+Penso em reclamar, ensaio um discurso
+Aí ele me oferece uma linguiça, perco o curso
+Agora estou sentado no quintal ao lado
+Com um prato na mão e o discurso guardado
+A farofa da esposa dele é patrimônio
+O vinagrete, então, merece um matrimônio
+Descobri que o pagode até que é bem tocado
+Depois da terceira carne eu canto afinado
+Domingo ele me pede desculpa pelo barulho
+Respondo: que barulho? e disfarço o meu orgulho
+Combinamos o próximo, eu levo a sobremesa
+Vizinho barulhento vira amigo à mesa
+E a paz do prédio agora é uma certeza
+# Atendimento Eletrônico|电话客服
+Liguei pra operadora pra cancelar o plano
+A gravação avisa: aguarde, é rápido, fulano
+Digite um pra vendas, dois pra promoção
+Cancelamento fica na opção cento e um milhão
+A musiquinha de espera toca há meia hora
+Já sei a melodia e ensaio até agora
+Sua ligação é muito importante pra nós
+Tão importante que ninguém atende a minha voz
+Enfim uma pessoa, eu quase choro de emoção
+Ela diz: vou transferir, e cai a ligação
+Ligo de novo, explico tudo outra vez
+Número, nome, endereço e o que o cachorro fez
+Me oferecem desconto pra eu não ir embora
+Onde estava esse desconto até agora?
+Peço o protocolo, são trinta e sete dígitos
+Anoto num papel com dedos aflitos
+O atendente lê um texto com voz de robô cansado
+Senhor, eu entendo, o senhor está estressado
+Três horas depois consegui cancelar
+No mês seguinte a conta volta a chegar
+E a musiquinha eu não paro de cantar
+# Segunda Via|补办证件
+Perdi meu documento, fui tirar a segunda via
+Me pediram o documento que eu perdi naquele dia
+Precisa de uma cópia autenticada do original
+O original sumiu, moço, esse é o ponto principal
+Guichê um manda pro três, o três manda pro sete
+O sete está em horário de café e de chiclete
+A senha é de papel, o painel é de mentira
+A moça chama no grito e a fila toda vira
+Faltou uma foto três por quatro recente
+A que eu trouxe é de ontem, mas não está contente
+Paguei a taxa no banco do outro lado da cidade
+O sistema não reconhece, pede mais boa vontade
+O carimbo é azul, tinha que ser preto
+Volto na segunda com outro folheto
+O funcionário é gentil, a culpa é do sistema
+O sistema é uma entidade, ninguém resolve o problema
+Tem um senhor na fila desde o século passado
+Veio renovar a identidade e saiu aposentado
+Quando enfim me entregam o papel na mão
+Vem com o meu nome escrito sem razão
+E pra corrigir, segunda via, meu irmão
+# Selfie no Museu|博物馆自拍
+Fui ao museu pra ver arte e cultura
+Vi duzentas costas e um braço na altura
+Todo mundo de frente pro celular
+O quadro, coitado, só serve pra enfeitar
+A moça faz biquinho perto de uma estátua antiga
+A estátua, se pudesse, fazia figa
+Um rapaz explica a obra sem ter lido a legenda
+Inventa um movimento, e quem ouve que aprenda
+Tem quadro todo branco valendo um milhão
+Meu sobrinho faz igual, só falta a exposição
+Na lojinha um lápis custa o meu almoço
+Compro mesmo assim, que turista é um bom moço
+Pago a entrada, o guia e o estacionamento
+Fico sete minutos e vou pro lanche, sedento
+Posto: dia de cultura, alimentando a alma
+A alma nem entrou, ficou no carro, com calma
+Mas um quadro pequeno me pegou de jeito
+Fiquei parado, quieto, com um nó no peito
+Guardei o celular e olhei de verdade
+Às vezes a arte vence a vaidade
+E eu saí sem foto, mas com saudade
+# Promoção de Sexta|周五大促
+A loja anuncia tudo pela metade do dobro
+Subiram o preço ontem pra hoje dar desconto, que logro
+A fila começa às quatro da madrugada
+Por uma televisão que nem cabe na entrada
+Corro pela loja feito atleta de final
+Disputo um liquidificador com um senhor genial
+Comprei três panelas, eu que nem cozinho
+Um aspirador de pó pro carpete do vizinho
+O site caiu, voltou, caiu de novo
+Meu carrinho sumiu, levaram até o ovo
+Frete grátis acima de mil e quinhentos
+Compro mais uma coisa pra economizar uns centos
+Parcelo em dez vezes sem juros, que alegria
+Os juros estão escondidos atrás da simpatia
+Chega em casa a caixa, grande e reluzente
+Dentro tem outra caixa e um produto diferente
+Tento devolver, me pedem a nota e a alma
+O prazo era ontem, moço, tenha calma
+No fim economizei gastando o que eu não tinha
+Matemática de promoção é coisa minha
+E a fatura chega rindo sozinha
+# Carona do Primo|表哥的顺风车
+Meu primo tem um carro de mil novecentos e pouco
+A porta abre por dentro, com jeitinho e um soco
+O banco de trás tem uma mola à vista
+O cinto é um cadarço, ele jura que é artista
+Pra ligar tem que empurrar na descida
+Sem descida a gente espera a boa vontade da vida
+O rádio só pega uma estação de sermão
+E um chiado que acompanha a pregação
+O vidro desce mas depois não quer subir
+Quando chove a gente abre a sombrinha e dá pra rir
+O painel acende luz de todas as cores
+Ele diz que é enfeite, coisa de bons motores
+A gasolina está sempre no finzinho
+Cada um dá cinco reais e empurra um pouquinho
+Na ladeira ele pede pra todo mundo descer
+O carro sobe leve e a gente sobe a sofrer
+Buzina não tem, ele grita pela janela
+Sai da frente, meu amigo, que o freio é à vela
+Mas nunca me deixou na mão, isso é verdade
+Chega atrasado, mas chega, com dignidade
+E carona de primo não tem preço nem idade
+# Vida Saudável na Internet|网上的健康生活
+Na internet todo mundo acorda cedo e sorrindo
+Toma suco verde e medita, tudo lindo
+Eu acordo com a cara do travesseiro
+E o meu suco verde é café, o dia inteiro
+A moça corre na praia com o cabelo perfeito
+Eu corro pro ônibus com a mochila no peito
+Ela diz que o segredo é beber muita água
+Bebi três litros e só ganhei uma mágoa
+Ele vende um chá que derrete a barriga
+Tomei uma semana e ganhei foi uma briga
+Dormir oito horas, diz o especialista
+Com meu vizinho baterista, só se eu for otimista
+Faz ioga no nascer do sol, na montanha
+Eu me alongo pra pegar o controle, que façanha
+A marmita deles é colorida e pequena
+A minha é arroz com ovo, e vale a pena
+Desliguei o celular pra viver o momento
+Durou uns dois minutos esse meu experimento
+No fundo ninguém vive daquele jeito
+A foto é ensaiada e o sorriso é feito
+E o meu arroz com ovo segue sendo perfeito
+# Estagiário|实习生
+Sou estagiário, faço de tudo um pouco
+Café, planilha, cópia e conserto de reboco
+Meu crachá diz aprendiz, minha função é mistério
+Hoje troquei a lâmpada e atendi o ministério
+O chefe pede urgente pra ontem de manhã
+Entrego na hora e ele abre só amanhã
+Tenho bolsa-auxílio que auxilia pouco
+Paga o ônibus de ida, a volta é no sufoco
+Na reunião eu sento longe e anoto tudo
+Quando perguntam algo eu fico mudo
+A impressora só funciona comigo por perto
+Virei técnico sem curso, por decreto
+Exigem experiência de dez anos na vaga
+Eu tenho vinte e um, a conta não se paga
+Chamam de oportunidade, de vitrine e de escola
+Eu chamo de trabalho, só que quase de esmola
+Mas aprendi a falar com cliente bravo
+A fazer milagre com um orçamento de centavo
+Um dia eu viro chefe e mudo esse roteiro
+Estagiário meu vai ganhar bem e sair primeiro
+E o café, prometo, eu mesmo faço inteiro
+# Noite de Karaokê|卡拉OK之夜
+Sexta no bar tem noite de karaokê
+Depois do segundo copo eu viro um astro, pode crer
+Escolho uma balada que eu nunca alcancei
+No refrão o tom sobe e eu já me arrependi, eu sei
+A tela mostra a letra e eu invento outra linha
+A máquina dá nota dez, que mentirosa, a bichinha
+Meu amigo canta sério, de olho fechado
+Parece um cantor famoso, só que desafinado
+A mesa do fundo pede sempre a mesma canção
+A décima vez da noite, com a mesma emoção
+Tem um senhor de terno que canta que é um espanto
+O bar inteiro para, e eu fico no meu canto
+Depois dele ninguém quer pegar o microfone
+Sobrou pra mim, que não tenho vergonha nem nome
+Canto, erro, rio e ganho um aplauso por dó
+A plateia é generosa com quem canta só
+O dono do bar me pede com muito jeito
+Volte sempre, mas cante baixo, por respeito
+No karaokê ninguém precisa ter talento
+Precisa de coragem e de um bom momento
+E de amigos que aplaudam o sofrimento
+# Chuva na Saída|一下班就下雨
+O dia inteiro de sol, céu de cartão-postal
+Às seis em ponto fecha o tempo, pontual
+É só eu pisar na rua que a nuvem me reconhece
+Ela diz: é ele, e a tempestade acontece
+O guarda-chuva ficou em casa, bem guardado
+Comprei um na esquina, abriu e virou do outro lado
+O vendedor de capa aparece do nada
+Vinte reais um saco plástico com entrada
+O ponto de ônibus tem um teto furado
+Fico embaixo do furo, sou o sorteado
+O carro passa na poça com pontaria
+Me dá um banho completo e ainda acena, que simpatia
+Chego no ônibus pingando feito peixe
+O ar-condicionado no máximo, pra que eu não me queixe
+Meu tênis faz barulho de pato a cada passo
+A meia desistiu, pediu demissão do espaço
+Entro em casa, tiro tudo, enfim um abrigo
+Olho pela janela: o sol voltou, que castigo
+A previsão dizia tempo firme e sem vento
+O moço do tempo deve morar num outro momento
+Amanhã levo o guarda-chuva e faz sol, lamento
+# Notícia de Grupo|群里的假新闻
+Chegou no meu celular uma notícia urgente
+Dizendo que amanhã vai faltar água quente
+A fonte é o primo do amigo de um doutor
+Que ouviu de um motorista que conhece um senador
+Tem áudio de mulher com voz de autoridade
+Jura que é do governo, com toda a seriedade
+Repasse pra dez grupos antes que apaguem
+Eles não querem que vocês saibam, propaguem
+Limão com alho cura até unha encravada
+Banana de noite é quase uma facada
+A foto é de enchente de outro continente
+Mas a legenda diz: foi aqui, minha gente
+Pesquisei dois minutos, era tudo invenção
+Avisei no grupo e me chamaram de sabichão
+Minha tia respondeu: na dúvida eu compartilho
+Vai que é verdade, e eu protejo o meu filho
+A mentira corre de moto, de avião e de trem
+A verdade vai a pé e não avisa ninguém
+Antes de repassar, respire e confira
+Dedo rápido demais espalha muita mentira
+E quem lucra com o susto é quem atira
+# Sonho da Lotérica|彩票梦
+Toda semana eu faço a minha fezinha
+Seis números da sorte e uma rezadinha
+Já gastei o prêmio antes do sorteio
+Casa, carro, barco e um jardim no meio
+Pedi demissão em pensamento, com discurso
+Agradeci ao chefe e indiquei um curso
+Comprei uma ilha, depois achei exagero
+Troquei por um sítio com um bom tempero
+Prometi ajudar a família inteira
+Até aquele tio que só fala besteira
+A fila da lotérica é cheia de milionário
+Todo mundo com um plano e o mesmo salário
+Sai o resultado, confiro com emoção
+Acertei um número, o da minha ilusão
+O prêmio acumulou, que sorte a minha
+Semana que vem tem mais uma fezinha
+Fiz as contas do que eu já gastei jogando
+Dava pra ter comprado o barco, navegando
+Mas sonho de quinta-feira não tem preço
+Por dois reais eu fico rico e adormeço
+E acordo pobre, mas com o mesmo endereço
+# Casamento do Amigo|朋友的婚礼
+Meu amigo vai casar, convite de papel dourado
+Traje esporte fino, seja lá o que é esse estado
+A lista de presentes começa num fogão
+Termina numa viagem pra outra constelação
+Aluguei um terno que aperta no pescoço
+A calça é do meu pai, o sapato é do moço
+A cerimônia marcada pras quatro em ponto
+Começou às seis e meia, e eu já estava tonto
+A noiva entra linda, todo mundo chora
+Eu choro é de fome, já passou da hora
+O padrinho faz discurso de quarenta minutos
+Conta até da infância e dos primos astutos
+Enfim abrem o salão, a fila do buffet
+Eu fico atrás de uma tia que serve com fé
+O DJ toca uma que ninguém conhece
+Depois toca a de sempre e a pista agradece
+Meu tio tira o paletó e roda a gravata
+Vira bailarino, astronauta e acrobata
+Peguei o buquê sem querer, foi reflexo
+Agora a família me olha de um jeito complexo
+E eu saio de fininho, meio perplexo
+# O Gato Manda|猫主子
+Lá em casa quem manda tem quatro patas
+Bigode fino e opiniões exatas
+Ele acorda às cinco e exige o café
+Pisa na minha cara com delicadeza e fé
+Comprei uma caminha cara, de veludo
+Ele dorme na caixa de papelão, contudo
+O sofá é dele, a cama é dele, a pia
+Eu moro de favor, pago a conta e a ração do dia
+Derruba o copo da mesa me olhando no olho
+É ciência, ele diz, e eu que me recolho
+Chamo pelo nome, ele finge que é surdo
+Abro um saquinho e ele vem num absurdo
+Visita chega e ele some feito fumaça
+Volta só pra julgar quem ri e quem abraça
+Trabalho em casa e ele deita no teclado
+Já mandou e-mail pro chefe, mal redigido e assinado
+De noite ele corre sem nenhum motivo
+Maratona das três, o atleta mais ativo
+Mas quando eu fico triste ele sobe no meu colo
+Ronrona baixinho e eu esqueço o protocolo
+O dono sou eu só no papel, e me consolo
+# Dia de Mudança|搬家日
+Me mudei doze vezes, sou quase um caracol
+Carrego a casa nas costas de sol a sol
+As caixas dizem cozinha, mas têm sapato
+A que diz frágil foi a primeira a cair no mato
+O caminhão marcou às oito, chegou ao meio-dia
+O motorista jura que foi culpa da padaria
+O sofá não passa na porta nem com reza
+Entrou pela janela, com corda e com destreza
+Achei coisa que eu nem lembrava que tinha
+Um patins, três guarda-chuvas e uma sombrinha
+Os amigos prometeram vir ajudar
+Veio um, o que não pode peso levantar
+A geladeira subiu cinco andares de escada
+O elevador quebrou na hora, que piada
+Na casa nova a tomada é de outro padrão
+O chuveiro é gelado e o vizinho toca violão
+Durmo num colchão no chão, a casa bagunçada
+A escova de dentes está com a salada
+Um mês depois ainda tem caixa por abrir
+Se eu não senti falta, nem preciso, é de rir
+E o contrato vence em março, lá vou eu partir
+# Controle Remoto|遥控器
+O controle da TV tem vida própria, eu juro
+Some na hora do jogo e aparece no escuro
+Procuro no sofá, embaixo da almofada
+Acho pipoca antiga e uma meia abandonada
+Meu pai diz que deixou em cima da mesa
+A mesa não confirma, e cresce a incerteza
+A pilha está fraca, eu bato na palma da mão
+Giro, sopro, rezo, é quase uma oração
+Tem sessenta botões, eu uso só três
+Os outros são mistério desde a primeira vez
+Apertei um errado e a tela ficou azul
+Mudou o idioma pra algum lugar do sul
+Chamo meu sobrinho de sete anos de idade
+Ele resolve em dois segundos, com piedade
+Agora tem controle da TV, do som e do ar
+Da caixinha, do ventilador, e nenhum no lugar
+Compraram um universal que controla tudo
+Menos a nossa TV, ele ficou mudo
+No fim eu levanto e aperto o botão na tela
+Exercício do dia, perna forte e bela
+E o controle estava o tempo todo na panela
+# Reforma Sem Fim|永不完工的装修
+O pedreiro disse: em duas semanas eu termino
+Isso foi no ano em que eu era menino
+Quebrou uma parede pra trocar um cano
+Achou outro problema, e lá se foi o plano
+Segunda ele não vem porque choveu
+Terça é o primo dele que adoeceu
+O orçamento era três, já passou de nove
+Cada visita dele o meu bolso se comove
+Tem areia na sala, cimento no corredor
+A poeira já faz parte do meu cobertor
+O azulejo escolhido saiu de linha
+Agora o banheiro tem duas cores e uma listrinha
+O vizinho de baixo reclama do martelo
+O de cima também reforma, é um duelo
+Tomo banho de balde há quarenta dias
+Virei especialista em águas frias
+Quando enfim termina, eu olho emocionado
+A tomada ficou atrás do armário, coitado
+Ele diz: qualquer coisa é só me chamar
+O telefone dele nunca mais vai tocar
+E a goteira nova já começou a pingar
+# Cupom de Desconto|优惠券
+Tenho cupom pra tudo dentro da carteira
+Um deles venceu na outra sexta-feira
+Dez por cento em compras acima de um carro
+Válido só de terça, se chover, e eu acho raro
+Baixei doze aplicativos pra juntar pontinho
+Com cem mil eu troco por um chaveirinho
+O caixa pergunta: tem cadastro, CPF e clube?
+Eu só queria um pão, moço, não me perturbe
+Me cadastro e ganho um e-mail por minuto
+Oferta de bota, de boia e de charuto
+O desconto exige que eu leve seis unidades
+Agora tenho seis xampus e poucas vaidades
+Atravessei a cidade por dois reais a menos
+Gastei dez de passagem, somos todos pequenos
+A moça do mercado me conhece pelo cupom
+Lá vem o do desconto, ela diz em bom tom
+Guardo nota fiscal, panfleto e encarte
+Minha gaveta é um museu dessa arte
+No fim o que economizo eu gasto em oferta
+Comprar o que não preciso é a minha porta aberta
+E a carteira, de cupom, segue coberta
+# Elevador|电梯里
+O elevador é o lugar mais longo do planeta
+Trinta segundos duram uma vida completa
+Entra o vizinho, a gente fala do tempo
+Está quente, está frio, e acaba o argumento
+Todo mundo olha os números com devoção
+Como se fosse final de campeonato na televisão
+Alguém aperta o botão que já está aceso
+Aperta de novo, com fé e com peso
+O cachorro da vizinha cheira o meu sapato
+Ela diz que ele é manso, ele discorda do fato
+Toca um telefone, a pessoa atende alto
+Agora eu sei da vida dela inteira, num salto
+Para em todo andar, ninguém entra, ninguém sai
+Foi criança que apertou tudo e disse tchau pro pai
+O espelho mostra o que eu não queria ver
+Cabelo de segunda e vontade de sofrer
+Às vezes ele trava entre o quinto e o sexto
+A gente vira amigo, sem nenhum pretexto
+Dividimos bala, história e reclamação
+Dez minutos presos e nasce uma união
+Depois ninguém se fala, volta a tradição
+# Praia Lotada|挤爆的海滩
+Domingo de sol, resolvi ir à praia
+Eu e meio milhão de gente, ninguém ensaia
+Achei um cantinho de areia apertado
+Estendi a canga com um pé de cada lado
+A caixa de som do lado toca um ritmo
+A do outro lado responde com outro, é legítimo
+O vendedor passa com queijo, milho e brinco
+Óculos, canga, rede, eu já comprei cinco
+A criança do vizinho cava um túnel pra China
+Joga areia no meu lanche, coisa fina
+Fui dar um mergulho, a água estava gelada
+Voltei e a minha canga já estava ocupada
+O sol me pegou só de um lado do corpo
+Agora eu sou bicolor, metade torto
+Paguei quinze reais numa água de coco
+O coco estava quente e eu achei pouco
+Na volta o trânsito anda feito tartaruga
+Com areia no banco e o corpo que enruga
+Chego em casa moído, salgado e vermelho
+Juro nunca mais, me olhando no espelho
+Domingo que vem eu volto, sou meu próprio conselho
+# Currículo|简历
+Meu currículo diz inglês intermediário
+Sei dizer hello, goodbye e o meu salário
+Pacote de escritório, nível avançado
+Sei abrir o arquivo e salvar do lado errado
+Na entrevista perguntam meu maior defeito
+Respondo: trabalho demais, sou muito perfeito
+Onde você se vê daqui a cinco anos?
+Aqui, respondendo a outros seres humanos
+A vaga pede jovem com larga experiência
+Disposição, mestrado e muita paciência
+Salário a combinar, que é segredo de estado
+Benefício é café e um ambiente descolado
+Dinâmica de grupo com bola e barbante
+Construímos uma torre e um clima constrangedor, bastante
+A moça diz: a gente entra em contato
+Entrou sim, três anos depois, por engano, de fato
+Mandei cem currículos, um por um
+Recebi dois retornos e emprego nenhum
+Até que uma empresa pequena me chamou
+Sem dinâmica nem torre, só perguntou e escutou
+E o inglês intermediário, enfim, se aposentou
+# Áudio de Cinco Minutos|五分钟的语音
+Meu amigo não escreve, ele manda áudio
+Cinco minutos pra dizer que está no estádio
+Começa com então, é o seguinte, olha só
+Respira, tosse, ri e fala do avô
+No meio tem cachorro, buzina e liquidificador
+Ele conversa com a mãe e esquece o gravador
+Ouço em velocidade dois pra ganhar tempo
+Ele vira um esquilo contando o seu lamento
+No fim a informação era só um sim
+Quatro minutos e meio de enrolação pra mim
+Respondo por escrito, curto e educado
+Ele manda outro áudio: não entendi o recado
+Tem áudio que começa e a pessoa desiste
+Dez segundos de silêncio, e eu ouvindo, triste
+No ônibus sem fone eu não posso escutar
+Fico imaginando o que ele quis falar
+Uma vez mandou um de doze minutos
+Era a receita de um bolo e os seus atributos
+Mas quando ele some eu sinto falta do sermão
+Amigo que manda áudio manda o coração
+E eu escuto até o fim, com devoção
+# Visita Sem Avisar|不速之客
+Domingo de pijama, casa de pernas pro ar
+Toca a campainha, quem resolveu passar?
+É a tia com o tio e os três primos pequenos
+Vieram só um minutinho, pelo menos
+Escondo a roupa suja dentro do forno
+Chuto o sapato pro lado e ajeito o entorno
+Ofereço café, só tem um resto de pó
+Sirvo bem ralinho e chamo de chá da vovó
+A tia passa o dedo no móvel, inspecionando
+Diz que está tudo lindo, mas vai suspirando
+Os primos acham a gaveta dos meus doces
+Em dois minutos acabou o estoque de alfajores
+O tio senta no meu lugar do sofá
+Pega o controle e muda pro canal que ele quer, já
+O minutinho deles já dura quatro horas
+Falaram da família toda e das demoras
+Na saída elogiam: adoramos a surpresa
+Semana que vem a gente volta, com certeza
+Fecho a porta, respiro e abro o forno
+A roupa está quentinha, esqueci aceso, que transtorno
+E o cheiro de camisa assada toma o entorno
+# Um Por Cento|电量百分之一
+Saí de casa com a bateria no talo
+Cem por cento, confiante, sem nenhum abalo
+Às dez já era oitenta, ao meio-dia quarenta
+Abri um vídeo só, e a porcentagem não aguenta
+Entrei no modo economia, tela escura
+Enxergo só um vulto, uma leve figura
+Peço carregador e ninguém tem o meu modelo
+Cada celular tem um buraco paralelo
+Achei uma tomada atrás de uma planta
+Sentei no chão do shopping, que elegância tanta
+Com um por cento ele aguenta uma hora inteira
+Com vinte ele desliga, é uma brincadeira
+Justo agora chega a mensagem importante
+A tela apaga no segundo mais marcante
+Sem celular eu não sei o caminho de casa
+Nem o número da minha mãe, que brasa
+Perguntei as horas a um senhor na praça
+Ele olhou pro sol e respondeu de graça
+Cheguei em casa pelo faro e pela memória
+Sobrevivi offline, isso dá uma história
+Que eu só vou postar depois da carga, com glória
+# Curso Online|网课
+Comprei um curso online pra mudar de vida
+Quarenta horas de aula, garantia definida
+Assisti a primeira aula com caderno e caneta
+A segunda foi deitado, de pijama e de meia preta
+O professor fala devagar, eu acelero
+Em velocidade dois ele vira um quero-quero
+Tem prova no final de cada capítulo
+Respondo no chute e ganho o título
+A plataforma manda e-mail: sentimos sua falta
+Faz três meses que você não aparece na pauta
+Baixei o material pra ler no fim de semana
+O fim de semana passou, e o arquivo me engana
+Tenho seis certificados pela metade
+Especialista em começar, essa é a verdade
+No grupo da turma todo mundo é adiantado
+Eu pergunto qual é a senha e fico calado
+Promoção relâmpago de um curso de foco
+Comprei na hora, e de novo eu me sufoco
+Um dia eu termino, escrevo na agenda
+Entre a academia e a dieta, pra que eu aprenda
+E o diploma de quase tudo fica de lenda
+# Técnico de Sofá|沙发上的教练
+Domingo de jogo eu viro treinador
+Do sofá eu enxergo mais que o professor
+Tira esse lateral, bota o menino da base
+O técnico não me ouve, deve ser uma fase
+O juiz apita errado, é contra o meu time
+Quando é a favor, foi justo, nenhum crime
+Meu pai xinga a televisão com educação
+Minha mãe pede calma e esconde o coração
+Tem a camisa da sorte que não pode lavar
+Desde o último título, ninguém quer arriscar
+O vizinho torce contra e solta rojão
+Eu devolvo no gol com a mesma emoção
+Aos quarenta e cinco eu já estou sem voz
+O time recua e sofre, igual a todos nós
+Pênalti no fim, eu fecho um olho só
+Rezo pra três santos e pra minha avó
+Ganhou, eu sabia, sempre acreditei
+Perdeu, eu avisei, o esquema eu critiquei
+Segunda no trabalho todo mundo é comentarista
+Ninguém jogou bola, mas é especialista
+E domingo que vem tem mais, eu sou otimista
+# Só Mais Cinco Minutos|再睡五分钟
+O despertador toca e eu peço um desconto
+Só mais cinco minutos e eu juro que apronto
+Coloquei dez alarmes, um a cada instante
+Desligo todos dormindo, sou um ninja constante
+Pus o celular longe pra ter que levantar
+Levantei, desliguei e voltei a deitar
+No sonho eu já tomei banho e me vesti
+Acordo de verdade e nada disso eu vi
+A cama de manhã tem uma força da natureza
+De noite é só um móvel, que estranha esperteza
+Olho o relógio: são sete e cinquenta e três
+Eu entro às oito, e moro longe, de uma vez
+Escovo o dente no elevador, com pressa
+A camisa do avesso, e o dia começa
+Chego esbaforido inventando uma razão
+Foi o trânsito, o trem, o cachorro, o apagão
+O chefe já conhece todas as versões
+Me dá um despertador e duas lições
+De noite eu prometo: amanhã eu levanto cedo
+Fico no celular até tarde, esse é o enredo
+E a soneca me espera, sem nenhum segredo
+# Reunião de Condomínio|业主大会
+Reunião de condomínio, terça às sete e meia
+Pauta: o portão, a vaga e a lua cheia
+O síndico abre a ata com voz de senador
+Dois minutos depois já tem gente com rancor
+A dona do duzentos e um reclama do salto
+A do cento e um diz que o problema vem do alto
+Alguém estacionou na vaga do visitante
+Foi o próprio síndico, que momento brilhante
+Votam a cor da fachada: bege ou areia
+Três horas de debate e a diferença é meia
+O senhor do fundo pede a palavra e conta a vida
+A guerra, o casamento e a primeira comida
+Propõem uma taxa extra pra pintar o corredor
+Todo mundo de repente vira bom contador
+O cachorro de alguém late na hora da votação
+Registraram em ata como uma abstenção
+A piscina segue fechada desde o ano passado
+Falta uma peça e um orçamento aprovado
+No fim ninguém decide, marcam outra reunião
+Pra discutir a pauta desta, com atenção
+E eu saio sem saber a cor do portão
+# Rap do Baobá|猴面包树的自白
+Eu sou o MC Baobá, raiz funda no chão
+Faço rima de boleto, de fila e de pão
+Não tenho corrente de ouro nem carro importado
+Meu luxo é um caderno todo rabiscado
+Tem rapper que fala de iate e de mansão
+Eu falo do ônibus e do feijão
+Minha rima é simples, do tamanho do meu bairro
+Cabe na sacola, no bolso e no carro
+Rio da minha conta, do meu chefe e de mim
+Quem sabe rir de si mesmo vai mais longe no fim
+A sátira é espelho com moldura de piada
+Você ri do vizinho e se vê na risada
+Meu avô batia tambor, eu bato no teclado
+O ritmo é o mesmo, só mudou o lado
+A plateia que responde é a minha orquestra
+Sem vocês esse palco era só uma fresta
+Canto o que é torto pra ver se endireita
+Palavra bem dita é remédio e receita
+Se você errou o verso, não tem problema
+Aqui quem tenta já entra no poema
+E a gente segue junto, esse é o lema`.split(/\n(?=# )/).map(s=>{const l=s.split("\n"),t=l[0].slice(2).split("|");return{t:t[0],zh:t[1],l:l.slice(1)}});
+const RQ=[];RAPS.forEach((s,a)=>{for(let k=0;k<s.l.length-1;k++)RQ.push([a,k])});
+const $=id=>document.getElementById(id),R=10;
+const I18N={
+zh:{back:"← 返回",hq:"曲目",hs:"得分",hc:"连对",energy:"全场热度",how:"玩法",
+ r1:n=>`<b>环节一 · 歌名接龙</b>：歌手唱出巴西名曲<b>歌名的前半句</b>，你在 12 秒内四选一接出<b>后半句</b>。曲库 <b>${n}</b> 首，全部来自非裔巴西（afro-brasileiro）音乐家的经典作品。`,
+ b1:"环节一：歌名接龙",
+ r2:(s,q)=>`<b>环节二 · 新歌对句</b>：虚构歌手 MC Baobá 带来 <b>${s}</b> 首原创说唱，有温情也有讽刺搞笑。他唱出前后句，你在 15 秒内四选一补出<b>空缺的那句</b>：只有一项既押韵又接得上，另外三项要么不押韵，要么跑题，要么平淡乏味。共 <b>${q}</b> 题，向非裔巴西人的创造力致敬。`,
+ b2:"环节二：新歌说唱",ready:"准备好了吗？",host:"台上的歌手",sings:w=>w+" 在台上唱：",
+ ok:" 接上了！全场沸腾",late:" 时间到，冷场了…",no:" 没接上",say:" 听葡语读音",noTts:"此设备不支持朗读",
+ next:"下一首 →",result:"看成绩",from:(t,k)=>`原创新歌《${t}》第 ${k}–${k+1} 句`,
+ ranks:[" 金牌铁粉"," 前排领唱"," 跟着哼的观众"," 走错场子了？"],
+ sum:(a,s,b,h)=>`答对 <b>${a}/${R}</b>，得分 <b>${s}</b>，最高连对 <b>${b}</b>，全场热度 <b>${h}%</b>。`,
+ again:"再来一场",home:"换个环节",bowWho:"谢幕",dict:n=>` 歌名词典（${n} 首）`,search:"搜歌名或歌手…"},
+en:{back:"← Back",hq:"Track",hs:"Score",hc:"Streak",energy:"Crowd energy",how:"How to play",
+ r1:n=>`<b>Round 1 · Finish the title</b>: the singer calls out the <b>first half</b> of a classic Brazilian song title and you pick the <b>ending</b> from four options within 12 seconds. <b>${n}</b> titles, all by Afro-Brazilian artists.`,
+ b1:"Round 1: Song titles",
+ r2:(s,q)=>`<b>Round 2 · Finish the verse</b>: fictional MC Baobá performs <b>${s}</b> original rap songs. some heartfelt, some satirical. He sings the lines around a gap and you pick the <b>missing line</b> within 15 seconds: only one option both rhymes and fits; the other three either miss the rhyme, drift off topic or are just dull. <b>${q}</b> questions, a tribute to Afro-Brazilian creativity.`,
+ b2:"Round 2: New rap",ready:"Are you ready?",host:"The singer",sings:w=>w+" sings:",
+ ok:" Nailed it! The crowd goes wild",late:" Time's up… awkward silence",no:" Missed it",say:" Hear it in Portuguese",noTts:"Speech is not available on this device",
+ next:"Next song →",result:"See results",from:(t,k)=>`Original song "${t}", lines ${k}–${k+1}`,
+ ranks:[" Number-one fan"," Front-row lead singer"," Humming along"," Wrong concert?"],
+ sum:(a,s,b,h)=>`<b>${a}/${R}</b> correct, score <b>${s}</b>, best streak <b>${b}</b>, crowd energy <b>${h}%</b>.`,
+ again:"Encore",home:"Switch round",bowWho:"Curtain call",dict:n=>` Song title glossary (${n})`,search:"Search title or artist…"},
+pt:{back:"← Voltar",hq:"Faixa",hs:"Pontos",hc:"Sequência",energy:"Energia da plateia",how:"Como jogar",
+ r1:n=>`<b>Rodada 1 · Complete o título</b>: o cantor solta a <b>primeira parte</b> do título de um clássico brasileiro e você escolhe o <b>final</b> entre quatro opções em 12 segundos. São <b>${n}</b> títulos, todos de artistas afro-brasileiros.`,
+ b1:"Rodada 1: Títulos",
+ r2:(s,q)=>`<b>Rodada 2 · Complete o verso</b>: o MC Baobá, cantor fictício, apresenta <b>${s}</b> raps inéditos. uns emocionantes, outros bem irônicos. Ele canta os versos em volta de uma lacuna e você escolhe o <b>verso que falta</b> em 15 segundos: só uma opção rima e encaixa; as outras três ou não rimam, ou fogem do assunto, ou são sem graça. São <b>${q}</b> perguntas, uma homenagem à criatividade afro-brasileira.`,
+ b2:"Rodada 2: Rap inédito",ready:"Tá pronto?",host:"O cantor",sings:w=>w+" canta:",
+ ok:" Acertou! A plateia vai à loucura",late:" Acabou o tempo… silêncio na plateia",no:" Não foi dessa vez",say:" Ouvir a pronúncia",noTts:"Leitura em voz alta indisponível neste aparelho",
+ next:"Próxima →",result:"Ver resultado",from:(t,k)=>`Rap inédito "${t}", versos ${k}–${k+1}`,
+ ranks:[" Fã número 1"," Puxador da primeira fila"," Cantarolando junto"," Errou de show?"],
+ sum:(a,s,b,h)=>`<b>${a}/${R}</b> acertos, <b>${s}</b> pontos, melhor sequência <b>${b}</b>, energia da plateia <b>${h}%</b>.`,
+ again:"Bis!",home:"Trocar de rodada",bowWho:"Agradecimento",dict:n=>` Glossário de títulos (${n})`,search:"Buscar título ou artista…"}};
+let lang="zh";try{lang=localStorage.getItem("show-lang")||(/^pt/i.test(navigator.language)?"pt":/^zh/i.test(navigator.language)?"zh":"en")}catch(e){}
+if(!I18N[lang])lang="zh";
+let t=I18N[lang];
+let T=12000,mode=1,deck=[],i=0,score=0,combo=0,best=0,right=0,hot=50,t0=0,raf=0,cur=null,state="intro",last=null;
+const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[a[k],a[j]]=[a[j],a[k]]}return a};
+const end=s=>s.toLowerCase().replace(/[^a-zà-ú]/g,"").slice(-2);
+const dis=r=>{if(Array.isArray(r[3]))return r[3];const s=new Set(),p=POOL[r[3]],a=r[2].toLowerCase();let n=0;while(s.size<3&&n++<200){const c=p[Math.random()*p.length|0];if(c.toLowerCase()!==a)s.add(c)}return[...s]};
+const join=(p,a)=>p.endsWith("'")?p+a:p.includes("(")&&!p.includes(")")?p+" "+a+")":p+" "+a;
+const titleQ=r=>{const pre=r[1].replace("…","").replace(/\)$/,"");return{who:r[0],pre,ans:r[2],opts:dis(r),year:r[4],zh:r[5],note:r[6],full:join(pre,r[2])}};
+const BORING=`Depois de tudo isso eu resolvi descansar
+A porta da cozinha fica naquele lugar
+Era uma terça-feira comum, sem nada pra contar
+E foi exatamente assim, como tinha que ser
+Não aconteceu mais nada que eu possa dizer
+E depois disso tudo eu fui logo dormir
+A cadeira ficava bem no meio do salão
+Olhei pro relógio e pro calendário, então
+Tinha uma mesa, um copo e um pedaço de pão
+O armário da sala continuava fechado
+Era um dia normal, nem quente nem gelado
+O papel estava ali, dobrado e guardado
+A parede da sala continuava pintada
+E naquela semana não aconteceu mais nada
+A janela do quarto ficou meio fechada
+Era mais um dia igual a qualquer outro dia
+A torneira da pia pingava e eu ouvia
+O tempo estava assim, nem frio nem quente
+A fila andava devagar, normalmente
+Sentei numa cadeira ao lado da geladeira
+Passei a tarde inteira olhando a prateleira
+Peguei um copo d'água e bebi devagarzinho
+O sapato ficou guardado no cantinho
+Olhei para o relógio e conferi a hora
+A reunião durou mais ou menos uma hora
+A parede tinha dois metros de altura
+A lista de compras já estava conferida
+Era a mesma rotina de toda a minha vida
+O formulário foi preenchido direito
+O documento estava no arquivo, bem escrito
+A sala tinha uma mesa e um ventilador
+O relatório foi entregue ao diretor
+Tudo seguiu conforme o horário normal
+O aviso foi colado no mural
+Isso acontece mais ou menos uma vez por mês
+A reunião ficou marcada para agosto
+O copo estava em cima da mesa, perto dela
+Fechei a porta e depois a janela
+O ônibus passou normalmente pela rua
+A situação, como sempre, continua
+O mercado fica ali, logo depois da esquina
+Preenchi a ficha com o meu documento
+Esperei sentado por mais um momento
+Arrumei o lençol e estiquei a cama
+Guardei o caderno dentro da sacola
+Lavei o copo, o garfo e o prato
+A sala de espera era bastante distante
+Isso se repete toda semana
+O carro ficou parado na garagem
+Faço isso há mais ou menos um ano
+O ônibus da tarde já estava cheio
+A geladeira estava quase cheia
+A loja abre às nove e fecha às seis também
+O dia começou e depois terminou
+Eu abri a gaveta e ela fechou
+E mais uma vez nada de novo aconteceu
+E a história continuou mais ou menos assim
+O volume do rádio estava num nível bom
+E por hoje não tenho nada a dizer a mais
+O copo continuava em cima da mesa
+O piso foi varrido com muita limpeza
+E foi isso, basicamente, em resumo, tudo
+O formulário foi devidamente preenchido
+E o tempo, como sempre, foi passando
+A água da torneira continuava correndo
+O ônibus, sem pressa nenhuma, foi seguindo
+Fiquei parado um tempo, esperando em pé
+No armário tinha um pote e um pouco de pó
+O sofá da sala continuava lá
+Abri a gaveta, olhei e depois fechei
+Peguei o guarda-chuva e depois saí`.split("\n");
+const e3=s=>s.toLowerCase().replace(/[^a-zà-ú]/g,"").slice(-3),pick=a=>a[Math.random()*a.length|0];
+function rapQ([a,k]){const s=RAPS[a],p=s.l[k],ans=s.l[k+1],n=k+2,post=n%2===1&&n<s.l.length?s.l[k+2]:"",partner=post||p,r=e3(partner),used=[p,ans,post];
+  const same=s.l.filter(x=>!used.includes(x)&&e3(x)!==r&&e3(x)!==e3(ans));
+  const others=RAPS.filter(o=>o!==s).flatMap(o=>o.l);
+  const r2=r.slice(-2),e2=x=>e3(x).slice(-2);let fit=others.filter(x=>e3(x)===r),dull=BORING.filter(x=>e3(x)===r);if(!fit.length)fit=others.filter(x=>e2(x)===r2&&e2(x)!==e2(ans)||e2(x)===r2);if(!dull.length)dull=BORING.filter(x=>e2(x)===r2);
+  const o1=pick(same);
+  const o2=fit.length?pick(fit):pick(others.filter(x=>e3(x)!==r));
+  let o3=dull.length?pick(dull):pick(BORING.filter(x=>e3(x)!==r));
+  return{who:"MC Baobá",pre:p+" /",post,ans,opts:[o1,o2,o3],rap:s.t,k:n,full:p+" / "+ans+(post?" / "+post:"")}}
+function setLang(l){lang=l;t=I18N[l];try{localStorage.setItem("show-lang",l)}catch(e){}
+  document.documentElement.lang=l==="zh"?"zh-CN":l;
+  document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===l));
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t[e.dataset.i]);
+  $("r1").innerHTML=t.r1(DB.length);$("r2").innerHTML=t.r2(RAPS.length,RQ.length);
+  $("ds").textContent=t.dict(DB.length);$("dq").placeholder=t.search;$("dq").setAttribute("aria-label",t.search);
+  if(state==="intro"){$("who").textContent=t.host;$("line").textContent="♪ "+t.ready+" ♪"}
+  if(state==="ask")$("who").textContent=t.sings(whoOf(cur));
+  if(state==="fb")feedback();
+  if(state==="end")finale();
+  if($("dict").open)dict()}
+const whoOf=q=>q.rap?q.who+" · "+q.rap:q.who;
+function hud(){$("qn").textContent=Math.min(i+1,R);$("sc").textContent=score;$("cb").textContent=combo;$("hot").style.width=hot+"%";$("stage").style.setProperty("--hot",hot/100)}
+function bump(el){el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}
+function start(m){if(m===1||m===2)mode=m;T=mode===2?15000:12000;
+  deck=mode===2?shuffle(RQ).slice(0,R).map(rapQ):shuffle(DB).slice(0,R).map(titleQ);
+  i=score=combo=best=right=0;hot=50;$("intro").classList.add("hide");$("end").classList.add("hide");$("play").classList.remove("hide");ask()}
+function ask(){cur=deck[i];state="ask";hud();$("fb").classList.add("hide");$("who").textContent=t.sings(whoOf(cur));
+  $("line").innerHTML="♪ "+cur.pre+' <span class="gap">____</span>'+(cur.post?" / "+cur.post:"")+" ♪";
+  const bub=$("bub");bub.classList.remove("in");void bub.offsetWidth;bub.classList.add("in");
+  const box=$("opts");box.innerHTML="";
+  shuffle([cur.ans,...cur.opts]).forEach((o,n)=>{const b=document.createElement("button"),e=document.createElement("em"),s=document.createElement("span");
+    e.textContent="ABCD"[n];s.textContent=o;b.append(e,s);b.dataset.o=o;b.onclick=()=>answer(o,b);box.appendChild(b)});
+  t0=performance.now();cancelAnimationFrame(raf);tick()}
+function tick(){const left=1-(performance.now()-t0)/T;$("time").style.width=Math.max(0,left*100)+"%";$("tm").classList.toggle("low",left<.25);
+  if(left<=0)return answer(null,null);raf=requestAnimationFrame(tick)}
+function answer(o,btn){cancelAnimationFrame(raf);$("tm").classList.remove("low");const ok=o===cur.ans,left=Math.max(0,1-(performance.now()-t0)/T);
+  [...$("opts").children].forEach(b=>{b.disabled=true;if(b.dataset.o===cur.ans)b.classList.add("ok")});
+  const fl=$("flash");fl.className="flash";void fl.offsetWidth;
+  if(ok){combo++;best=Math.max(best,combo);right++;const pts=100+Math.round(left*50)+Math.min(combo-1,5)*20;score+=pts;hot=Math.min(100,hot+10);
+    ["c1","c2"].forEach(id=>{const c=$(id);c.classList.remove("jump");void c.offsetWidth;c.classList.add("jump")});
+    fl.classList.add("ok");const p=$("plus");p.textContent="+"+pts;p.classList.remove("go");void p.offsetWidth;p.classList.add("go");bump($("scw"));bump($("cbw"));confetti()}
+  else{combo=0;hot=Math.max(0,hot-12);if(btn)btn.classList.add("no");fl.classList.add("no");const s=$("stage");s.classList.remove("shake");void s.offsetWidth;s.classList.add("shake")}
+  last={ok,late:o===null};state="fb";$("line").textContent="♪ "+cur.full+" ♪";feedback();hud()}
+function feedback(){$("who").textContent=t.sings(whoOf(cur));
+  $("fbT").textContent=last.ok?t.ok:last.late?t.late:t.no;
+  const b=$("fbB");b.textContent="";const s=document.createElement("b");s.textContent=cur.full;b.append(s);
+  if(cur.rap)b.append(document.createElement("br"),"MC Baobá · "+t.from(cur.rap,cur.k-1));
+  else{if(lang==="zh"&&cur.zh)b.append(" "+cur.zh);b.append(document.createElement("br"),cur.who+(cur.year?" · "+cur.year:""));
+    if(lang==="zh"&&cur.note)b.append(document.createElement("br"),cur.note)}
+  $("next").textContent=i===R-1?t.result:t.next;$("fb").classList.remove("hide")}
+function next(){i++;if(i<R)return ask();state="end";$("play").classList.add("hide");$("end").classList.remove("hide");finale();confetti();setTimeout(confetti,400)}
+function finale(){$("who").textContent=t.bowWho;$("line").textContent="♪ Obrigado, galera! ♪";
+  $("rank").textContent=t.ranks[right>=9?0:right>=7?1:right>=4?2:3];$("sum").innerHTML=t.sum(right,score,best,hot)}
+function say(){try{const u=new SpeechSynthesisUtterance(cur.full.replace(" / ",". "));u.lang="pt-BR";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){$("say").textContent=t.noTts}}
+function dict(){const k=$("dq").value.trim().toLowerCase();const rows=DB.map(titleQ).filter(q=>!k||(q.full+q.who+(q.zh||"")).toLowerCase().includes(k)).sort((a,b)=>a.who.localeCompare(b.who)||a.full.localeCompare(b.full));
+  const ul=$("dl");ul.textContent="";rows.forEach(q=>{const li=document.createElement("li");li.textContent=q.full+(lang==="zh"&&q.zh?" "+q.zh:"");const s=document.createElement("small");s.textContent=q.who+(q.year?" · "+q.year:"");li.appendChild(s);ul.appendChild(li)})}
+// stage dressing
+(function(){const led=$("led");for(let n=0;n<30;n++){const b=document.createElement("i");b.style.setProperty("--t",(.35+Math.random()*.7).toFixed(2)+"s");b.style.height=(40+Math.random()*60)+"%";led.appendChild(b)}
+  [["c1",15],["c2",11]].forEach(([id,n])=>{const c=$(id);for(let k=0;k<n;k++){const f=document.createElement("div");f.className="fan"+(Math.random()<.3?" ph":"");f.style.setProperty("--d",(-Math.random()*.55).toFixed(2)+"s");f.style.height=(id==="c1"?26:34)+Math.random()*12+"px";c.appendChild(f)}})})();
+let parts=[],fxOn=false;
+function confetti(){const c=$("fx");if(!c.getContext||matchMedia("(prefers-reduced-motion:reduce)").matches)return;const w=c.width=c.clientWidth,h=c.height=c.clientHeight;
+  const col=["#ffe2b0","#ffc680","#ffffff","#ffb060","#fff3dc"];
+  for(let n=0;n<46;n++)parts.push({x:w/2+(Math.random()-.5)*w*.7,y:h*.82,vx:(Math.random()-.5)*1.6,vy:-1.5-Math.random()*3.5,r:.8+Math.random()*1.6,c:col[n%5],a:Math.random()*6,life:1});
+  if(fxOn)return;fxOn=true;const g=c.getContext("2d");
+  (function loop(){g.clearRect(0,0,c.width,c.height);parts=parts.filter(p=>p.life>0);
+    parts.forEach(p=>{p.vy+=.012;p.x+=p.vx+Math.sin(p.a)*.4;p.y+=p.vy;p.a+=.12;p.life-=.011;g.save();g.globalAlpha=Math.max(0,p.life);g.fillStyle=p.c;g.shadowColor=p.c;g.shadowBlur=8;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill();g.restore()});
+    if(parts.length)requestAnimationFrame(loop);else{fxOn=false;g.clearRect(0,0,c.width,c.height)}})()}
+document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+$("dict").addEventListener("toggle",dict);$("dq").oninput=dict;
+$("start").onclick=()=>start(1);$("start2").onclick=()=>start(2);$("again").onclick=()=>start();
+$("home").onclick=()=>{state="intro";$("end").classList.add("hide");$("intro").classList.remove("hide");setLang(lang)};
+$("back").onclick=()=>{cancelAnimationFrame(raf);$("tm").classList.remove("low");$("time").style.width="100%";state="intro";$("play").classList.add("hide");$("intro").classList.remove("hide");setLang(lang)};$("next").onclick=next;$("say").onclick=say;
+setLang(lang);hud();
+</script>
+</body>
+</html>
