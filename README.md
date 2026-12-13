@@ -15,4 +15,4 @@ Open `index.html` in a browser. The game is a single self-contained file; it onl
 - All Round 2 lyrics were written for this game. They have not been reviewed by a native Portuguese speaker.
 - The singer on stage is an original silhouette and does not depict any real person.
 
-Version 6.5
+Version 7.0
